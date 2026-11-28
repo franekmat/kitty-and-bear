@@ -109,7 +109,9 @@ Research this London restaurant and return JSON with keys:
   "linkLabel": "Menu · <Short Name>",
   "linkUrl": "official website or menu https URL (or empty string if unsure)",
   "notes": "1 concise helpful sentence (prices/vibe/tips)",
-  "rating": number Google Maps rating out of 5 e.g. 4.6 (or null)
+  "rating": number Google Maps rating out of 5 e.g. 4.6 (or null),
+  "lat": number exact latitude in London e.g. 51.5136 (or null if unsure),
+  "lng": number exact longitude in London e.g. -0.1355 (or null if unsure)
 }`;
   }
 
@@ -128,7 +130,9 @@ Research this London/UK date activity and return JSON with keys:
   "bestMoment": "e.g. Sunset / Friday evening / Sunday morning",
   "linkLabel": "short venue name",
   "linkUrl": "official https URL (or empty string if at home/unsure)",
-  "notes": "1 concise helpful sentence"
+  "notes": "1 concise helpful sentence",
+  "lat": number exact latitude e.g. 51.5111 (or null if At home/unsure),
+  "lng": number exact longitude e.g. -0.1171 (or null if At home/unsure)
 }`;
   }
 
@@ -145,7 +149,9 @@ Return JSON with keys:
   "priority": "one of: Must-have | Nice to have | Maybe",
   "linkLabel": "short label",
   "linkUrl": "official UK https URL (or empty string)",
-  "notes": "1 concise shopping tip"
+  "notes": "1 concise shopping tip",
+  "lat": number exact latitude of nearest London branch e.g. 51.5434 (or null if Online),
+  "lng": number exact longitude of nearest London branch e.g. -0.0068 (or null if Online)
 }`;
   }
 

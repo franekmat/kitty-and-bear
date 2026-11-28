@@ -20,6 +20,8 @@ export interface RestaurantItem {
   linkUrl: string;
   notes: string;
   rating: number | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface DateIdeaItem {
@@ -41,6 +43,8 @@ export interface DateIdeaItem {
   linkUrl: string;
   notes: string;
   rating: number | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface WinterItem {
@@ -58,6 +62,8 @@ export interface WinterItem {
   linkLabel: string;
   linkUrl: string;
   notes: string;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface HomeItem {
@@ -75,6 +81,8 @@ export interface HomeItem {
   linkLabel: string;
   linkUrl: string;
   notes: string;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface AppData {

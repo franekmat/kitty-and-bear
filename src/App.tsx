@@ -9,6 +9,7 @@ import {
   ArrowUp,
   ArrowDown,
   MapPin,
+  Map as MapIcon,
   Train,
   LayoutGrid,
   Table as TableIcon,
@@ -49,6 +50,7 @@ import { AddItemModal, type BackgroundAddDraft, type EditableItem } from './comp
 import { aiFillEmptyFields } from './utils/aiFill';
 import { SyncModal } from './components/SyncModal';
 import { SurpriseModal } from './components/SurpriseModal';
+import { LondonMapView } from './components/LondonMapView';
 
 type SortField = 'budget' | 'romance' | 'rating' | 'travel' | 'name' | 'priority' | 'status';
 
@@ -196,7 +198,7 @@ export default function App() {
   const [data, setData] = useState<AppData>(() => loadLocalData());
   const [syncCfg, setSyncCfg] = useState<SyncConfig>(() => loadSyncConfig());
   const [section, setSection] = useState<SectionKey>('restaurants');
-  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map'>('cards');
   const [syncing, setSyncing] = useState(false);
   const [syncState, setSyncState] = useState<'idle' | 'ok' | 'error'>('idle');
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -219,6 +221,7 @@ export default function App() {
   // Modals
   const [showAdd, setShowAdd] = useState(false);
   const [editingItem, setEditingItem] = useState<EditableItem | null>(null);
+  const [editingSection, setEditingSection] = useState<SectionKey | null>(null);
   const [showSync, setShowSync] = useState(false);
   const [surpriseItem, setSurpriseItem] = useState<RestaurantItem | DateIdeaItem | null>(null);
 
@@ -477,6 +480,8 @@ export default function App() {
         linkUrl: String(payload.linkUrl || ''),
         notes: String(payload.notes || ''),
         rating: (payload.rating as number | null) ?? null,
+        lat: typeof payload.lat === 'number' ? payload.lat : null,
+        lng: typeof payload.lng === 'number' ? payload.lng : null,
       };
     }
     if (sec === 'dates') {
@@ -500,6 +505,8 @@ export default function App() {
         linkUrl: String(payload.linkUrl || ''),
         notes: String(payload.notes || ''),
         rating: (payload.rating as number | null) ?? null,
+        lat: typeof payload.lat === 'number' ? payload.lat : null,
+        lng: typeof payload.lng === 'number' ? payload.lng : null,
       };
     }
     if (sec === 'winter') {
@@ -518,6 +525,8 @@ export default function App() {
         linkLabel: String(payload.linkLabel || ''),
         linkUrl: String(payload.linkUrl || ''),
         notes: String(payload.notes || ''),
+        lat: typeof payload.lat === 'number' ? payload.lat : null,
+        lng: typeof payload.lng === 'number' ? payload.lng : null,
       };
     }
     return {
@@ -625,6 +634,8 @@ export default function App() {
           linkUrl: finalLinkUrl,
           notes: pick(draft.notes, ai.notes, fallbackNotes),
           rating: pickNum(draft.rating, ai.rating),
+          lat: typeof ai.lat === 'number' ? ai.lat : null,
+          lng: typeof ai.lng === 'number' ? ai.lng : null,
         };
       }
       if (sec === 'dates') {
@@ -643,6 +654,8 @@ export default function App() {
           linkUrl: finalLinkUrl,
           notes: pick(draft.notes, ai.notes, fallbackNotes),
           rating: pickNum(draft.rating, ai.rating),
+          lat: typeof ai.lat === 'number' ? ai.lat : null,
+          lng: typeof ai.lng === 'number' ? ai.lng : null,
         };
       }
       if (sec === 'winter') {
@@ -659,6 +672,8 @@ export default function App() {
           linkLabel: finalLinkLabel,
           linkUrl: finalLinkUrl,
           notes: pick(draft.notes, ai.notes, fallbackNotes),
+          lat: typeof ai.lat === 'number' ? ai.lat : null,
+          lng: typeof ai.lng === 'number' ? ai.lng : null,
         };
       }
       return {
@@ -786,6 +801,8 @@ export default function App() {
   };
 
   const isCompact = viewMode === 'table';
+  const isMap = viewMode === 'map';
+  const isSlimHeader = isCompact || isMap;
 
   const romanceCellBg = (n: number) => {
     if (n >= 5) return 'bg-[#F8C8DA] text-[#8E1F47] font-extrabold';
@@ -808,9 +825,9 @@ export default function App() {
       {/* Top stationery ribbon */}
       <div className="h-2 w-full" style={{ backgroundColor: theme.accent }} />
 
-      {/* Storybook Hero Header (automatically slims down in Compact Sheet view!) */}
-      <header className={`${isCompact ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 pt-4 transition-all`}>
-        {isCompact ? (
+      {/* Storybook Hero Header (automatically slims down in Compact Sheet & London Map views!) */}
+      <header className={`${isSlimHeader ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 pt-4 transition-all`}>
+        {isSlimHeader ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FDF0F4] border border-[#ECC6D3] px-4 py-2.5 shadow-2xs">
             <div className="flex items-center gap-3">
               <img
@@ -823,7 +840,7 @@ export default function App() {
                   Kitty &amp; Bear <span className="text-[#D46A8A]">♡</span>
                 </h1>
                 <p className="font-editorial italic text-xs text-[#7E4D5E]">
-                  {theme.subtitle}
+                  {isMap ? 'Interactive London map · Restaurants, dates & stores around Stratford' : theme.subtitle}
                 </p>
               </div>
             </div>
@@ -837,12 +854,10 @@ export default function App() {
               <div className="inline-flex rounded-full bg-white border-2 border-[#DFAAC0] p-0.5 text-xs font-extrabold shadow-2xs">
                 <button
                   onClick={() => setViewMode('cards')}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
-                    !isCompact ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
-                  }`}
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Cards View</span>
+                  <span>Cards</span>
                 </button>
                 <button
                   onClick={() => setViewMode('table')}
@@ -851,7 +866,16 @@ export default function App() {
                   }`}
                 >
                   <TableIcon className="w-3.5 h-3.5" />
-                  <span>Compact Sheet</span>
+                  <span>Sheet</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('map')}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
+                    isMap ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
+                  }`}
+                >
+                  <MapIcon className="w-3.5 h-3.5" />
+                  <span>London Map</span>
                 </button>
               </div>
               <button
@@ -954,21 +978,24 @@ export default function App() {
                 <div className="inline-flex rounded-full bg-white border-2 border-[#DFAAC0] p-1 text-xs sm:text-sm font-extrabold shadow-2xs">
                   <button
                     onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer ${
-                      !isCompact ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
-                    }`}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer bg-[#C95D7E] text-white shadow-2xs"
                   >
                     <LayoutGrid className="w-4 h-4" />
-                    <span>Cards View</span>
+                    <span>Cards</span>
                   </button>
                   <button
                     onClick={() => setViewMode('table')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer ${
-                      isCompact ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
-                    }`}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
                   >
                     <TableIcon className="w-4 h-4" />
-                    <span>Compact Sheet</span>
+                    <span>Sheet</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode('map')}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
+                  >
+                    <MapIcon className="w-4 h-4" />
+                    <span>London Map</span>
                   </button>
                 </div>
 
@@ -1039,7 +1066,8 @@ export default function App() {
         </div>
         )}
 
-        {/* 4 Section Tabs */}
+        {/* 4 Section Tabs (hidden in unified London Map view) */}
+        {!isMap && (
         <nav className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {(Object.keys(SECTION_THEMES) as SectionKey[]).map((key) => {
             const t = SECTION_THEMES[key];
@@ -1079,10 +1107,30 @@ export default function App() {
             );
           })}
         </nav>
+        )}
       </header>
 
       {/* Main Content */}
-      <main className={`${isCompact ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 mt-4 space-y-4 transition-all`}>
+      <main className={`${isSlimHeader ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 mt-4 space-y-4 transition-all`}>
+        {isMap ? (
+          <LondonMapView
+            data={data}
+            onEditItem={(sec, item) => {
+              setEditingSection(sec);
+              setEditingItem(item);
+            }}
+            onCycleStatus={(sec, id, currentStatus) => {
+              const list = data[sec] as Array<{ id: string; row?: number }>;
+              const found = list.find((it) => it.id === id);
+              handleCycleStatus(sec, id, currentStatus, found?.row);
+            }}
+            onAddNew={(sec) => {
+              setSection(sec);
+              setShowAdd(true);
+            }}
+          />
+        ) : (
+        <>
         {/* Boutique Storefront Filter & 1-Click Sort Bar */}
         <section
           className={`rounded-3xl border ${isCompact ? 'p-3.5 sm:p-4 space-y-2.5' : 'p-4 sm:p-5 space-y-4'} shadow-xs`}
@@ -2162,6 +2210,8 @@ export default function App() {
             </table>
           </div>
         )}
+        </>
+        )}
       </main>
 
       {/* Modals */}
@@ -2178,10 +2228,13 @@ export default function App() {
       {editingItem && (
         <AddItemModal
           key={editingItem.id}
-          section={section}
+          section={editingSection || section}
           syncCfg={syncCfg}
           initialItem={editingItem}
-          onClose={() => setEditingItem(null)}
+          onClose={() => {
+            setEditingItem(null);
+            setEditingSection(null);
+          }}
           onSubmit={handleUpdateItem}
           onBackgroundAiAdd={handleBackgroundAiAdd}
           onDelete={handleDeleteItem}

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 @layer base {
   body {
@@ -30,4 +31,65 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #D48DA6;
+}
+
+/* Kitty & Bear Leaflet Map Polish */
+.kb-map .leaflet-container {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #F5EFEA;
+}
+
+.kb-map .leaflet-control-zoom {
+  border: 1.5px solid #EAC7D3 !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -8px rgba(102, 42, 64, 0.25) !important;
+}
+
+.kb-map .leaflet-control-zoom a {
+  color: #8E2B4B !important;
+  background: rgba(255, 253, 253, 0.94) !important;
+  border-bottom-color: #F2D8E1 !important;
+  font-weight: 800 !important;
+}
+
+.kb-map .leaflet-control-zoom a:hover {
+  background: #FDF0F4 !important;
+}
+
+.kb-map .leaflet-control-attribution {
+  background: rgba(255, 250, 251, 0.78) !important;
+  color: #8D6271 !important;
+  font-size: 10px !important;
+  border-top-left-radius: 10px;
+}
+
+.kb-map .leaflet-tooltip.kb-pin-tooltip {
+  background: rgba(255, 253, 253, 0.96);
+  border: 1.5px solid #E7C0CE;
+  border-radius: 12px;
+  color: #5C2237;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 4px 9px;
+  box-shadow: 0 8px 20px -6px rgba(90, 32, 54, 0.28);
+}
+
+.kb-map .leaflet-tooltip-top.kb-pin-tooltip::before {
+  border-top-color: #E7C0CE;
+}
+
+@keyframes kbPinPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.kb-pin-pulse {
+  animation: kbPinPulse 1.8s ease-out infinite;
 }
