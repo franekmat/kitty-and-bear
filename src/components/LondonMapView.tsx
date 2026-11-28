@@ -29,27 +29,43 @@ import {
 } from '../utils/londonGeo';
 import type { EditableItem } from './AddItemModal';
 
-type TileStyleKey = 'voyager' | 'positron' | 'satellite';
+type TileStyleKey = 'street' | 'osm' | 'ivory' | 'satellite';
 
 const TILE_LAYERS: Record<
   TileStyleKey,
-  { label: string; url: string; attribution: string; maxZoom: number }
+  {
+    label: string;
+    url: string;
+    overlayUrl?: string;
+    attribution: string;
+    maxZoom: number;
+  }
 > = {
-  voyager: {
+  street: {
     label: 'London Street',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    maxZoom: 20,
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
+    maxZoom: 19,
   },
-  positron: {
+  osm: {
+    label: 'Detailed Map',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19,
+  },
+  ivory: {
     label: 'Editorial Ivory',
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    maxZoom: 20,
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    overlayUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
+    maxZoom: 16,
   },
   satellite: {
     label: 'Satellite',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    overlayUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
     attribution: '&copy; Esri, Maxar, Earthstar Geographics',
     maxZoom: 19,
   },
@@ -219,7 +235,7 @@ export const LondonMapView: React.FC<Props> = ({
   const [minRomance, setMinRomance] = useState<number>(0);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [sortBy, setSortBy] = useState<'distance' | 'rating' | 'budget' | 'romance'>('distance');
-  const [tileStyle, setTileStyle] = useState<TileStyleKey>('voyager');
+  const [tileStyle, setTileStyle] = useState<TileStyleKey>('street');
   const [showMobileList, setShowMobileList] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -239,32 +255,33 @@ export const LondonMapView: React.FC<Props> = ({
 
     let cancelled = false;
     queue.forEach((n) => geocodingStartedRef.current.add(n.key));
-    setGeocodingCount(queue.length);
+    setGeocodingCount((c) => c + queue.length);
 
     (async () => {
-      let updatedCache = loadGeoCache();
-      let didUpdate = false;
-      for (let i = 0; i < queue.length; i++) {
-        if (cancelled) break;
-        const item = queue[i];
-        const coords = await geocodeLondonPlace(item.title, item.area);
-        if (coords) {
-          updatedCache = { ...updatedCache, [item.key]: coords };
-          saveGeoCache(updatedCache);
-          didUpdate = true;
-          if (!cancelled) setGeoCache({ ...updatedCache });
+      try {
+        let updatedCache = loadGeoCache();
+        for (let i = 0; i < queue.length; i++) {
+          if (cancelled) break;
+          const item = queue[i];
+          const coords = await geocodeLondonPlace(item.title, item.area);
+          if (coords) {
+            updatedCache = { ...updatedCache, [item.key]: coords };
+            saveGeoCache(updatedCache);
+            if (!cancelled) setGeoCache({ ...updatedCache });
+          }
+          if (!cancelled) setGeocodingCount((c) => Math.max(0, c - 1));
+          if (i < queue.length - 1) {
+            await new Promise((r) => setTimeout(r, 1050));
+          }
         }
-        if (!cancelled) setGeocodingCount(Math.max(0, queue.length - i - 1));
-        // Respect Nominatim polite rate limit (1 req/sec)
-        if (i < queue.length - 1) {
-          await new Promise((r) => setTimeout(r, 1050));
-        }
+      } finally {
+        setGeocodingCount(0);
       }
-      if (!didUpdate && !cancelled) setGeocodingCount(0);
     })();
 
     return () => {
       cancelled = true;
+      setGeocodingCount(0);
     };
   }, [needsGeocoding]);
 
@@ -345,7 +362,7 @@ export const LondonMapView: React.FC<Props> = ({
   // Leaflet map instance & layer refs
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const homeLayerRef = useRef<L.LayerGroup | null>(null);
   const markerMapRef = useRef<Map<string, L.Marker>>(new Map());
@@ -364,42 +381,42 @@ export const LondonMapView: React.FC<Props> = ({
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    const tile = L.tileLayer(TILE_LAYERS.voyager.url, {
-      attribution: TILE_LAYERS.voyager.attribution,
-      maxZoom: TILE_LAYERS.voyager.maxZoom,
-    }).addTo(map);
-
+    const tileGroup = L.layerGroup().addTo(map);
     const homeLayer = L.layerGroup().addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
 
     map.on('click', () => setSelectedId(null));
 
     mapRef.current = map;
-    tileLayerRef.current = tile;
+    tileGroupRef.current = tileGroup;
     homeLayerRef.current = homeLayer;
     markersLayerRef.current = markersLayer;
 
     return () => {
       map.remove();
       mapRef.current = null;
-      tileLayerRef.current = null;
+      tileGroupRef.current = null;
       homeLayerRef.current = null;
       markersLayerRef.current = null;
     };
   }, []);
 
-  // Swap tile style cleanly
+  // Swap tile style cleanly (with optional crisp label overlay!)
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
-    }
+    const group = tileGroupRef.current;
+    if (!group) return;
+    group.clearLayers();
     const spec = TILE_LAYERS[tileStyle];
-    tileLayerRef.current = L.tileLayer(spec.url, {
+    L.tileLayer(spec.url, {
       attribution: spec.attribution,
       maxZoom: spec.maxZoom,
-    }).addTo(map);
+    }).addTo(group);
+    if (spec.overlayUrl) {
+      L.tileLayer(spec.overlayUrl, {
+        maxZoom: spec.maxZoom,
+        opacity: 0.92,
+      }).addTo(group);
+    }
   }, [tileStyle]);
 
   // Render Home marker & optional travel radius circles
@@ -676,7 +693,7 @@ export const LondonMapView: React.FC<Props> = ({
           <div className="flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5 text-[#A56E82]" />
             <div className="inline-flex rounded-full bg-[#FAF0F4] border border-[#EAD0D9] p-0.5 text-[11px] font-bold">
-              {(['voyager', 'positron', 'satellite'] as TileStyleKey[]).map((key) => (
+              {(['street', 'osm', 'ivory', 'satellite'] as TileStyleKey[]).map((key) => (
                 <button
                   key={key}
                   onClick={() => setTileStyle(key)}
