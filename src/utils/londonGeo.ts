@@ -119,6 +119,10 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'ellis brigham': { lat: 51.5112, lng: -0.1222 }, // 10-12 Southampton St, Covent Garden
   'selfridges (women’s outerwear 3f)': { lat: 51.5144, lng: -0.1528 }, // 400 Oxford St
   "selfridges (women's outerwear 3f)": { lat: 51.5144, lng: -0.1528 }, // 400 Oxford St
+  'm&s pure merino crew neck jumper (ivory)': { lat: 51.5425, lng: -0.0082 }, // M&S Westfield Stratford (Unit D3)
+  'uniqlo 100% merino crew neck cardigan': { lat: 51.5439, lng: -0.0072 }, // UNIQLO Westfield Stratford
+  'uniqlo heattech cashmere blend top + leggings': { lat: 51.5440, lng: -0.0071 }, // UNIQLO Westfield Stratford
+  'uniqlo 100% cashmere beanie (off white / beige)': { lat: 51.5438, lng: -0.0073 }, // UNIQLO Westfield Stratford
 
   // Common London home stores (for any home items referencing them)
   'ikea': { lat: 51.4917, lng: 0.0135 }, // IKEA Greenwich (closest to Stratford!)
