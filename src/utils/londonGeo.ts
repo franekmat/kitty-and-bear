@@ -105,6 +105,20 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'the north face': { lat: 51.5429, lng: -0.0066 }, // Westfield Stratford
   'long light-coloured real-down parka': { lat: 51.5126, lng: -0.1404 }, // Regent Street shopping strip
   'warm winter boots / shoes (to choose)': { lat: 51.5441, lng: -0.0062 }, // Westfield Stratford
+  'tk maxx (westfield stratford)': { lat: 51.5438, lng: -0.0080 }, // Westfield Stratford City
+  'tk maxx flagship (oxford st · gold label)': { lat: 51.5136, lng: -0.1569 }, // 508-520 Oxford St (Marble Arch / Bond St)
+  'tk maxx (covent garden)': { lat: 51.5129, lng: -0.1257 }, // 15-17 Long Acre, Covent Garden
+  'john lewis (westfield stratford & oxford st)': { lat: 51.5150, lng: -0.1453 }, // 300 Oxford St flagship (also Westfield Stratford)
+  'massimo dutti': { lat: 51.5131, lng: -0.1405 }, // Regent Street flagship
+  'lululemon flagship': { lat: 51.5124, lng: -0.1399 }, // 179-191 Regent St
+  '& other stories': { lat: 51.5141, lng: -0.1415 }, // 256-258 Regent St
+  'zara (westfield stratford & regent st)': { lat: 51.5430, lng: -0.0073 }, // Westfield Stratford (also Regent St)
+  'mango (westfield stratford & oxford st)': { lat: 51.5434, lng: -0.0053 }, // Westfield Stratford (also Oxford St)
+  'cotswold outdoor / snow+rock': { lat: 51.5133, lng: -0.1266 }, // 4 Mercer St, Covent Garden
+  'nordic outdoor': { lat: 51.5142, lng: -0.1254 }, // 48-49 Neal St, Covent Garden
+  'ellis brigham': { lat: 51.5112, lng: -0.1222 }, // 10-12 Southampton St, Covent Garden
+  'selfridges (women’s outerwear 3f)': { lat: 51.5144, lng: -0.1528 }, // 400 Oxford St
+  "selfridges (women's outerwear 3f)": { lat: 51.5144, lng: -0.1528 }, // 400 Oxford St
 
   // Common London home stores (for any home items referencing them)
   'ikea': { lat: 51.4917, lng: 0.0135 }, // IKEA Greenwich (closest to Stratford!)
