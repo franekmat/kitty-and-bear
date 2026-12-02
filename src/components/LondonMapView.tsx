@@ -28,6 +28,7 @@ import {
   type MapPlace,
 } from '../utils/londonGeo';
 import type { EditableItem } from './AddItemModal';
+import { getCuisineMeta } from '../utils/cuisineMeta';
 
 type TileStyleKey = 'street' | 'osm' | 'ivory' | 'satellite';
 
@@ -149,6 +150,10 @@ function createCustomPinIcon(place: MapPlace, isSelected: boolean, isHovered: bo
   const size = 34;
   const isDone = ['Tried', 'Done', 'Bought', 'Got it'].includes(place.status);
   const opacity = isDone && !isSelected ? 0.68 : 1;
+  const pinEmoji =
+    place.section === 'restaurants'
+      ? getCuisineMeta(place.subtitle, place.title).pinIcon
+      : st.emoji;
 
   const html = `
     <div style="position:relative;width:${size}px;height:${size + 8}px;transform:scale(${scale});transform-origin:bottom center;transition:transform 160ms ease;opacity:${opacity};">
@@ -169,7 +174,7 @@ function createCustomPinIcon(place: MapPlace, isSelected: boolean, isHovered: bo
         }
       </svg>
       <div style="position:absolute;top:5px;left:0;width:${size}px;text-align:center;font-size:13px;line-height:22px;pointer-events:none;">
-        ${st.emoji}
+        ${pinEmoji}
       </div>
     </div>
   `;
@@ -895,9 +900,24 @@ export const LondonMapView: React.FC<Props> = ({
                   <h3 className="font-display text-lg font-bold text-[#7A2342] leading-snug">
                     {selectedPlace.title}
                   </h3>
-                  <p className="text-xs font-bold text-[#8E5B6D]">
-                    {selectedPlace.subtitle} · {selectedPlace.area}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs font-bold text-[#8E5B6D]">
+                    {selectedPlace.section === 'restaurants' ? (
+                      (() => {
+                        const cm = getCuisineMeta(selectedPlace.subtitle, selectedPlace.title);
+                        return (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${cm.bg} ${cm.text} ${cm.border}`}
+                          >
+                            <span className="leading-none">{cm.icon}</span>
+                            <span>{selectedPlace.subtitle}</span>
+                          </span>
+                        );
+                      })()
+                    ) : (
+                      <span>{selectedPlace.subtitle}</span>
+                    )}
+                    <span>· {selectedPlace.area}</span>
+                  </div>
                 </div>
                 <button
                   onClick={() => setSelectedId(null)}
@@ -1049,7 +1069,9 @@ export const LondonMapView: React.FC<Props> = ({
                       className="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 shadow-2xs mt-0.5"
                       style={{ backgroundColor: st.softBg, border: `1.5px solid ${st.border}` }}
                     >
-                      {st.emoji}
+                      {p.section === 'restaurants'
+                        ? getCuisineMeta(p.subtitle, p.title).pinIcon
+                        : st.emoji}
                     </span>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center justify-between gap-1.5">
@@ -1061,7 +1083,10 @@ export const LondonMapView: React.FC<Props> = ({
                         )}
                       </div>
                       <p className="text-[11px] font-semibold text-[#8E5D6F] truncate">
-                        {p.subtitle} · {p.area}
+                        {p.section === 'restaurants'
+                          ? `${getCuisineMeta(p.subtitle, p.title).icon} ${p.subtitle}`
+                          : p.subtitle}{' '}
+                        · {p.area}
                       </p>
                       <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold text-[#9C6C7D] pt-0.5">
                         <span>

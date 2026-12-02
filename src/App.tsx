@@ -32,6 +32,7 @@ import type {
   TravelTier,
   WinterItem,
 } from './types';
+import { getCuisineMeta, getSectionCategoryIcon } from './utils/cuisineMeta';
 import {
   fetchLiveFromSheet,
   loadLocalData,
@@ -1249,19 +1250,24 @@ export default function App() {
               </span>
               {categoryOptions.map((cat) => {
                 const active = selectedCats.includes(cat);
+                const catIcon = getSectionCategoryIcon(section, cat);
+                const restStyle = section === 'restaurants' ? getCuisineMeta(cat) : null;
                 return (
                   <button
                     key={cat}
                     onClick={() => toggleChip(selectedCats, cat, setSelectedCats)}
-                    className={`rounded-full px-3 py-1 text-xs font-bold border transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold border transition cursor-pointer ${
                       active
                         ? 'text-white border-transparent shadow-xs'
-                        : 'bg-white/90 text-[#5C3A47] border-[#E6CBD5] hover:bg-white'
+                        : restStyle
+                          ? `${restStyle.bg} ${restStyle.text} ${restStyle.border} hover:brightness-97`
+                          : 'bg-white/90 text-[#5C3A47] border-[#E6CBD5] hover:bg-white'
                     }`}
                     style={active ? { backgroundColor: theme.accent } : undefined}
                   >
-                    {active && <Check className="w-3 h-3 inline mr-1 -mt-0.5" />}
-                    {cat}
+                    {active && <Check className="w-3 h-3 shrink-0" />}
+                    <span className="leading-none">{catIcon}</span>
+                    <span>{cat}</span>
                   </button>
                 );
               })}
@@ -1444,6 +1450,7 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredRestaurants.map((r) => {
               const tm = TIER_META[r.travelTier];
+              const cm = getCuisineMeta(r.cuisine, r.name);
               return (
                 <article
                   key={r.id}
@@ -1453,8 +1460,11 @@ export default function App() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                          <span className="rounded-full bg-[#FDF1EC] text-[#993A48] px-2.5 py-0.5 text-[11px] font-bold">
-                            {r.cuisine}
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${cm.bg} ${cm.text} ${cm.border}`}
+                          >
+                            <span className="leading-none text-[13px]">{cm.icon}</span>
+                            <span>{r.cuisine}</span>
                           </span>
                           {r.occasion && (
                             <span className="rounded-full bg-[#FAF4F6] text-[#7D5866] px-2.5 py-0.5 text-[11px] font-semibold">
@@ -1979,6 +1989,7 @@ export default function App() {
                 {section === 'restaurants' &&
                   filteredRestaurants.map((r, idx) => {
                     const tm = TIER_META[r.travelTier];
+                    const cm = getCuisineMeta(r.cuisine, r.name);
                     return (
                       <tr key={r.id} className={`${idx % 2 === 1 ? 'bg-[#FFF5F1]' : 'bg-white'} hover:bg-[#FDEEE8]/70 transition`}>
                         <td className="py-2 px-3 font-bold text-[#6E2C36] whitespace-nowrap">
@@ -1993,7 +2004,14 @@ export default function App() {
                             <span>{r.name}</span>
                           </div>
                         </td>
-                        <td className="py-2 px-2.5 whitespace-nowrap text-[#5C3A40]">{r.cuisine}</td>
+                        <td className="py-2 px-2.5 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${cm.bg} ${cm.text} ${cm.border}`}
+                          >
+                            <span className="leading-none text-xs">{cm.icon}</span>
+                            <span>{r.cuisine}</span>
+                          </span>
+                        </td>
                         <td className="py-2 px-2.5 whitespace-nowrap text-[#7D5B60]">{r.area}</td>
                         <td className={`py-2 px-2.5 text-[11px] leading-snug min-w-[220px] max-w-[260px] ${tm.bg} ${tm.text}`}>
                           {r.travel}

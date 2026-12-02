@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Shuffle, ExternalLink, MapPin, Train } from 'lucide-react';
 import type { DateIdeaItem, RestaurantItem } from '../types';
+import { getCuisineMeta } from '../utils/cuisineMeta';
 
 interface Props {
   item: RestaurantItem | DateIdeaItem;
@@ -30,9 +31,23 @@ export const SurpriseModal: React.FC<Props> = ({ item, isRestaurant, onReroll, o
 
         <div className="p-6 text-center space-y-4">
           <div>
-            <span className="inline-block rounded-full bg-[#FDE8F0] px-3 py-1 text-xs font-bold text-[#A6355C] mb-2">
-              {rest ? rest.cuisine : date?.kind}
-            </span>
+            {rest ? (
+              (() => {
+                const cm = getCuisineMeta(rest.cuisine, rest.name);
+                return (
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold mb-2 ${cm.bg} ${cm.text} ${cm.border}`}
+                  >
+                    <span className="text-sm leading-none">{cm.icon}</span>
+                    <span>{rest.cuisine}</span>
+                  </span>
+                );
+              })()
+            ) : (
+              <span className="inline-block rounded-full bg-[#FDE8F0] px-3 py-1 text-xs font-bold text-[#A6355C] mb-2">
+                {date?.kind}
+              </span>
+            )}
             <h3 className="font-display text-2xl font-bold text-[#6B253E]">{item.name}</h3>
             <p className="mt-1 inline-flex items-center gap-1 text-sm text-[#8C5366]">
               <MapPin className="w-3.5 h-3.5" />
