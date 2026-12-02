@@ -451,8 +451,8 @@ export const AddItemModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#3A1E2B]/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-[#FFFDFD] border border-[#ECC6D3] shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-[#FDF0F4] px-6 py-4 border-b border-[#ECC6D3]">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-3xl bg-[#FFFDFD] border border-[#ECC6D3] shadow-2xl">
+        <div className="shrink-0 flex items-center justify-between bg-[#FDF0F4] px-6 py-4 border-b border-[#ECC6D3]">
           <h2 className="font-display text-xl font-bold text-[#9E3355]">{titleMap[section]}</h2>
           <button
             onClick={onClose}
@@ -463,7 +463,8 @@ export const AddItemModal: React.FC<Props> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-sm">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 text-sm">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {/* AI Auto-fill tip bar */}
           <div className="rounded-2xl bg-[#FAF4FA] border border-[#E6D4EE] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <label className="inline-flex items-center gap-2 text-xs font-bold text-[#6E3E85] cursor-pointer">
@@ -596,9 +597,9 @@ export const AddItemModal: React.FC<Props> = ({
             </div>
           )}
 
-          {/* Required Name + Instant Fill with AI button */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#9E5A72] mb-1">
+          {/* Required Name + Top Quick AI Actions (visible above the fold!) */}
+          <div className="space-y-2.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#9E5A72]">
               {section === 'restaurants'
                 ? 'Restaurant name *'
                 : section === 'dates'
@@ -610,6 +611,7 @@ export const AddItemModal: React.FC<Props> = ({
             <div className="flex gap-2">
               <input
                 required
+                autoFocus={!isEditing}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={
@@ -623,17 +625,44 @@ export const AddItemModal: React.FC<Props> = ({
                 }
                 className="flex-1 rounded-xl border border-[#E6C3D0] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#D87B97]"
               />
-              <button
-                type="button"
-                onClick={runAiFill}
-                disabled={aiLoading || !name.trim()}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#9669A8] hover:bg-[#7E5290] text-white px-3.5 py-2 text-xs font-bold shadow-xs transition disabled:opacity-45 cursor-pointer"
-                title="Fill all empty fields automatically with AI"
-              >
-                <Sparkles className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
-                {aiLoading ? 'Filling…' : 'Fill with AI'}
-              </button>
+              {isEditing && (
+                <button
+                  type="button"
+                  onClick={runAiFill}
+                  disabled={aiLoading || !name.trim()}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#9669A8] hover:bg-[#7E5290] text-white px-3.5 py-2 text-xs font-bold shadow-xs transition disabled:opacity-45 cursor-pointer"
+                  title="Fill all empty fields automatically with AI"
+                >
+                  <Sparkles className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
+                  {aiLoading ? 'Filling…' : 'Fill with AI'}
+                </button>
+              )}
             </div>
+
+            {!isEditing && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={triggerBackgroundAiAdd}
+                  disabled={saving || aiLoading || !name.trim()}
+                  title="Close popup right away, add the entry immediately, and fill all empty fields with AI in the background"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#9669A8] hover:bg-[#7E5290] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Fill with AI &amp; Add
+                </button>
+                <button
+                  type="button"
+                  onClick={runAiFill}
+                  disabled={aiLoading || !name.trim()}
+                  title="Preview AI-filled fields inside this form before saving"
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[#D4BEE0] bg-[#FAF4FA] hover:bg-[#F2E7F7] text-[#6E3E85] px-3.5 py-2.5 text-xs font-bold transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Sparkles className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
+                  {aiLoading ? 'Filling…' : 'Fill fields'}
+                </button>
+              </div>
+            )}
           </div>
 
           {aiStatus && (
@@ -990,7 +1019,9 @@ export const AddItemModal: React.FC<Props> = ({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          </div>
+
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECC6D3] bg-[#FFF8FA] px-6 py-3.5">
             <div>
               {isEditing && initialItem && onDelete && (
                 confirmDelete ? (
@@ -1036,26 +1067,14 @@ export const AddItemModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#8C5366] hover:bg-[#FDEBF0] transition cursor-pointer"
+                className="rounded-full px-4 py-2 text-sm font-semibold text-[#8C5366] hover:bg-[#FDEBF0] transition cursor-pointer"
               >
                 Cancel
               </button>
-              {!isEditing && (
-                <button
-                  type="button"
-                  onClick={triggerBackgroundAiAdd}
-                  disabled={saving || aiLoading || !name.trim()}
-                  title="Close popup right away, add the entry immediately, and fill all empty fields with AI in the background"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#9669A8] hover:bg-[#7E5290] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition disabled:opacity-50 cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Fill with AI &amp; Add
-                </button>
-              )}
               <button
                 type="submit"
                 disabled={saving || aiLoading || !name.trim()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#C95D7E] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#B24B6B] transition disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#C95D7E] px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#B24B6B] transition disabled:opacity-50 cursor-pointer"
               >
                 {isEditing ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {saving ? 'Saving…' : isEditing ? 'Save changes' : 'Add to list'}

@@ -129,11 +129,18 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'ikea greenwich': { lat: 51.4917, lng: 0.0135 },
   'ikea oxford street': { lat: 51.5152, lng: -0.1419 },
   'john lewis': { lat: 51.5431, lng: -0.0085 }, // John Lewis Westfield Stratford
+  'm&s': { lat: 51.5425, lng: -0.0082 }, // M&S Home Westfield Stratford
+  'm&s home': { lat: 51.5425, lng: -0.0082 },
   'argos': { lat: 51.5416, lng: -0.0028 }, // Stratford Centre
+  'loon fung': { lat: 51.5415, lng: -0.0018 }, // Loon Fung Stratford Shopping Centre (33-34 The Mall, E15)
+  'tian tian': { lat: 51.5142, lng: 0.0094 }, // Tian Tian Market Canning Town (1 stop Jubilee)
+  'tk maxx': { lat: 51.5438, lng: -0.0080 }, // TK Maxx Home Westfield Stratford
+  'miniso': { lat: 51.5436, lng: -0.0066 }, // Miniso Westfield Stratford
   'muji': { lat: 51.5131, lng: -0.1359 }, // Carnaby / Soho
   'flying tiger': { lat: 51.5435, lng: -0.0064 }, // Westfield Stratford
   'zara home': { lat: 51.5117, lng: -0.1397 }, // Regent Street
-  'h&m home': { lat: 51.5139, lng: -0.1407 }, // Regent Street
+  'h&m home': { lat: 51.5433, lng: -0.0069 }, // H&M Home Westfield Stratford
+  'columbia road': { lat: 51.5290, lng: -0.0706 }, // Columbia Road Flower Market (Sun 8am–3pm)
   'selfridges': { lat: 51.5144, lng: -0.1528 }, // Oxford Street
   'liberty': { lat: 51.5138, lng: -0.1401 }, // Regent Street
   'harrods': { lat: 51.4994, lng: -0.1632 }, // Knightsbridge

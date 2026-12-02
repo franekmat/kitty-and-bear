@@ -1821,6 +1821,11 @@ export default function App() {
                       <h3 className="font-display text-lg font-bold text-[#2F5940] leading-snug">
                         {h.item}
                       </h3>
+                      {h.store && (
+                        <p className="text-xs text-[#547561] inline-flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3 shrink-0" /> {h.store}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
