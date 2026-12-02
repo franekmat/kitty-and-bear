@@ -79,6 +79,9 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'joy king lau': { lat: 51.5114, lng: -0.1304 }, // 3 Leicester St, Chinatown
   'royal china (baker st)': { lat: 51.5186, lng: -0.1563 }, // 24-26 Baker St
   'gold mine': { lat: 51.5129, lng: -0.1879 }, // 102 Queensway, Bayswater
+  'canteen food hall (design district)': { lat: 51.5002, lng: 0.0068 }, // Soames Walk, Design District, North Greenwich
+  'sichuan restaurant greenwich': { lat: 51.4914, lng: 0.0148 }, // Millennium Leisure Park, Bugsby's Way
+  'the oystercatcher': { lat: 51.4945, lng: 0.0018 }, // Greenwich Peninsula Riverside
 
   // Date ideas
   'winter wonderland': { lat: 51.5076, lng: -0.1636 }, // Hyde Park
@@ -127,6 +130,12 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   // Common London home stores (for any home items referencing them)
   'ikea': { lat: 51.4917, lng: 0.0135 }, // IKEA Greenwich (closest to Stratford!)
   'ikea greenwich': { lat: 51.4917, lng: 0.0135 },
+  'homesense greenwich': { lat: 51.4889, lng: 0.0176 }, // Greenwich Shopping Park, Bugsby's Way
+  'dunelm greenwich': { lat: 51.4883, lng: 0.0191 }, // Greenwich Shopping Park, Bugsby's Way
+  'b&q greenwich': { lat: 51.4898, lng: 0.0168 }, // Bugsby's Way, Greenwich
+  'søstrene grene': { lat: 51.5029, lng: 0.0032 }, // Outlet Shopping at The O2
+  'sostrene grene': { lat: 51.5029, lng: 0.0032 }, // Outlet Shopping at The O2
+  'christmas supermarket': { lat: 51.5431, lng: -0.0074 }, // Westfield Stratford Lower Ground (The Street)
   'ikea oxford street': { lat: 51.5152, lng: -0.1419 },
   'john lewis': { lat: 51.5431, lng: -0.0085 }, // John Lewis Westfield Stratford
   'm&s': { lat: 51.5425, lng: -0.0082 }, // M&S Home Westfield Stratford

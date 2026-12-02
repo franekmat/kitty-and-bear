@@ -77,8 +77,8 @@ export function getCuisineMeta(cuisineRaw: string, itemName = ''): CuisineBadgeS
   if (c.includes('korean') || c.includes('kbbq')) {
     return make('🇰🇷', 'bg-[#EEF0FC]', 'text-[#3B4691]', 'border-[#CFD5F5]');
   }
-  if (c.includes('ramen')) {
-    return make('🇯🇵🍜', 'bg-[#FDF0F3]', 'text-[#9E2B4E]', 'border-[#F3C8D5]', '🍜');
+  if (c.includes('ramen') || c.includes('noodle') || c.includes('bao') || c.includes('asian')) {
+    return make('🍜', 'bg-[#FDF0F3]', 'text-[#9E2B4E]', 'border-[#F3C8D5]', '🍜');
   }
   if (c.includes('sushi') || c.includes('japan') || c.includes('izakaya') || c.includes('omakase')) {
     return make('🇯🇵🍣', 'bg-[#FDF0F3]', 'text-[#9E2B4E]', 'border-[#F3C8D5]', '🇯🇵');
