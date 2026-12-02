@@ -360,3 +360,170 @@ export async function aiFillEmptyFields(
 
   throw new Error('NO_KEY');
 }
+
+export interface ScoutedRestaurant {
+  name: string;
+  cuisine: string;
+  area: string;
+  travel: string;
+  romance: number;
+  budget: number | null;
+  occasion: string;
+  booking: string;
+  mustTry: string;
+  linkLabel: string;
+  linkUrl: string;
+  notes: string;
+  rating: number | null;
+  lat: number | null;
+  lng: number | null;
+  whyMatch: string;
+}
+
+export interface ScoutCriteria {
+  budgetTier: 'any' | 'cheap' | 'mid' | 'special';
+  cuisineVibe: string;
+  areaVibe: string;
+  extraNote: string;
+  existingNames: string[];
+  favouriteSamples: string[];
+}
+
+export async function scoutNewRestaurants(
+  criteria: ScoutCriteria,
+  syncCfg: SyncConfig,
+  browserApiKey = loadAiKey(),
+  openAiModel = loadOpenAiModel()
+): Promise<{ picks: ScoutedRestaurant[]; provider: string }> {
+  const budgetDesc =
+    criteria.budgetTier === 'cheap'
+      ? 'Cheap & cheerful (under £40 total for two)'
+      : criteria.budgetTier === 'mid'
+        ? 'Mid-range (£40–£80 total for two)'
+        : criteria.budgetTier === 'special'
+          ? 'Special date night / celebration (£80+ total for two)'
+          : 'Any budget (mix of great value & date-night gems)';
+
+  const prompt = `You are a selective London food concierge curating NEW restaurant discoveries for Kitty & Bear (a couple living right by Stratford Station E20; Kitty is from Malaysia and loves authentic Asian flavours, dim sum, oysters/seafood, great pasta/bistros, and high-value hidden gems — NO bland tourist traps or generic chains).
+
+Their existing favourite style samples: ${criteria.favouriteSamples.slice(0, 12).join(', ')}.
+
+STRICT EXCLUSION LIST — DO NOT recommend ANY of these restaurants they already have (or close spelling variants):
+${criteria.existingNames.join(', ')}
+
+Requested criteria:
+- Budget: ${budgetDesc}
+- Cuisine / vibe: ${criteria.cuisineVibe || 'Any great match for their taste'}
+- Area / commute from Stratford: ${criteria.areaVibe || 'Easy direct link from Stratford (walk, Greater Anglia, Elizabeth Line, Central or Jubilee)'}
+${criteria.extraNote.trim() ? `- Extra request: ${criteria.extraNote.trim()}` : ''}
+
+QUALITY BAR:
+- Recommend EXACTLY 4 real, currently open, genuinely acclaimed London restaurants (Google rating >= 4.4★).
+- Prioritise real authenticity, memorable signature dishes, and convenient transit from Stratford (★ walk/Greater Anglia/Overground, ◆ Elizabeth Line, ● Jubilee/Central/DLR).
+- Return ONLY a valid JSON object (no markdown fences) with shape:
+{
+  "picks": [
+    {
+      "name": "Exact restaurant name",
+      "cuisine": "short label e.g. Malaysian / Chinese, Dim Sum / Italian / Japanese / Seafood / Oysters",
+      "area": "London neighbourhood",
+      "travel": "Tier symbol + door-to-door estimate & route from Stratford e.g. ◆ ~24 min · 6m walk + 12m Elizabeth Line (Tottenham Ct Rd) + 6m walk",
+      "romance": 1-5 integer,
+      "budget": integer GBP total for dinner for two,
+      "occasion": "short tag e.g. Casual / Date night / Special",
+      "booking": "Walk-in | Reserve",
+      "mustTry": "2-4 signature dishes",
+      "linkLabel": "Menu · <Short Name>",
+      "linkUrl": "official https URL or empty string",
+      "notes": "1 crisp sentence on vibe/pricing/tips",
+      "rating": number Google rating e.g. 4.6,
+      "lat": number latitude or null,
+      "lng": number longitude or null,
+      "whyMatch": "1 short enthusiastic sentence explaining why Kitty & Bear will love it"
+    }
+  ]
+}`;
+
+  const key = browserApiKey.trim();
+  let raw: Record<string, unknown> | null = null;
+  let provider = 'AI';
+
+  if (key) {
+    const p = detectProvider(key);
+    if (p === 'openai') {
+      raw = await callOpenAi(key, prompt, openAiModel);
+      provider = `OpenAI (${openAiModel})`;
+    } else {
+      raw = await callGemini(key, prompt);
+      provider = 'Gemini';
+    }
+  } else {
+    try {
+      const cloudRes = await fetch(`${CLOUD_AI_PROXY_URL}/ai-fill`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, model: openAiModel }),
+      });
+      const cloudJson = (await cloudRes.json()) as {
+        ok?: boolean;
+        text?: string;
+        provider?: string;
+        error?: string;
+      };
+      if (cloudRes.ok && cloudJson.ok && cloudJson.text) {
+        raw = extractJson(String(cloudJson.text));
+        provider = `${cloudJson.provider || 'Cloud AI'} · Cloud`;
+      } else if (cloudJson.error && cloudJson.error !== 'NO_KEY') {
+        throw new Error(cloudJson.error);
+      }
+    } catch (err) {
+      if (err instanceof Error && !err.message.includes('Failed to fetch') && err.message !== 'NO_KEY') {
+        throw err;
+      }
+    }
+
+    if (!raw && syncCfg.endpointUrl) {
+      const res = await fetch(syncCfg.endpointUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'aiFill', passcode: syncCfg.passcode || '', prompt }),
+      });
+      const text = await res.text();
+      if (res.ok && !text.trimStart().startsWith('<')) {
+        const json = JSON.parse(text) as { ok?: boolean; text?: string; error?: string };
+        if (json.ok && json.text) {
+          raw = extractJson(String(json.text));
+          provider = 'AI';
+        }
+      }
+    }
+  }
+
+  if (!raw) throw new Error('NO_KEY');
+
+  const rawPicks = Array.isArray(raw.picks) ? raw.picks : [];
+  const existingSet = new Set(criteria.existingNames.map((n) => n.trim().toLowerCase()));
+  const picks: ScoutedRestaurant[] = rawPicks
+    .map((p) => p as Record<string, unknown>)
+    .filter((p) => typeof p.name === 'string' && p.name.trim() && !existingSet.has(p.name.trim().toLowerCase()))
+    .map((p) => ({
+      name: String(p.name || '').trim(),
+      cuisine: String(p.cuisine || '').trim(),
+      area: String(p.area || '').trim(),
+      travel: String(p.travel || '').trim(),
+      romance: typeof p.romance === 'number' ? Math.max(1, Math.min(5, Math.round(p.romance))) : 3,
+      budget: typeof p.budget === 'number' && !Number.isNaN(p.budget) ? Math.round(p.budget) : null,
+      occasion: String(p.occasion || 'Date night').trim(),
+      booking: String(p.booking || 'Reserve').trim(),
+      mustTry: String(p.mustTry || '').trim(),
+      linkLabel: String(p.linkLabel || `Menu · ${String(p.name || '').trim()}`).trim(),
+      linkUrl: String(p.linkUrl || '').trim(),
+      notes: String(p.notes || '').trim(),
+      rating: typeof p.rating === 'number' && !Number.isNaN(p.rating) ? p.rating : null,
+      lat: typeof p.lat === 'number' && !Number.isNaN(p.lat) ? p.lat : null,
+      lng: typeof p.lng === 'number' && !Number.isNaN(p.lng) ? p.lng : null,
+      whyMatch: String(p.whyMatch || '').trim(),
+    }));
+
+  return { picks, provider };
+}

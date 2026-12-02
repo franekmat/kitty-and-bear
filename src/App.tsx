@@ -56,6 +56,7 @@ import { SurpriseModal } from './components/SurpriseModal';
 import { LondonMapView } from './components/LondonMapView';
 import { WinterShoppingGuide } from './components/WinterShoppingGuide';
 import { QuestNavigator } from './components/QuestNavigator';
+import { SmartPickModal } from './components/SmartPickModal';
 
 type SortField = 'budget' | 'romance' | 'rating' | 'travel' | 'name' | 'priority' | 'status';
 
@@ -231,6 +232,7 @@ export default function App() {
   const [editingItem, setEditingItem] = useState<EditableItem | null>(null);
   const [editingSection, setEditingSection] = useState<SectionKey | null>(null);
   const [showSync, setShowSync] = useState(false);
+  const [showSmartPick, setShowSmartPick] = useState(false);
   const [surpriseItem, setSurpriseItem] = useState<RestaurantItem | DateIdeaItem | null>(null);
 
   const notify = (text: string) => {
@@ -878,17 +880,16 @@ export default function App() {
               </div>
             </button>
 
-            {/* Mobile-only quick right actions (+ Add & Sync) */}
+            {/* Mobile-only quick right actions (Pick Tonight, + Add & Sync) */}
             <div className="flex items-center gap-1.5 lg:hidden shrink-0">
-              {isLists && (section === 'restaurants' || section === 'dates') && (
-                <button
-                  onClick={handleSurprise}
-                  title="Surprise pick!"
-                  className="rounded-full bg-white border border-[#E5B4C5] p-2 text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
-                >
-                  <Shuffle className="w-3.5 h-3.5" />
-                </button>
-              )}
+              <button
+                onClick={() => (section === 'dates' && isLists ? handleSurprise() : setShowSmartPick(true))}
+                title={section === 'dates' && isLists ? 'Surprise date pick!' : 'Smart dining picker & AI scout'}
+                className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-2.5 py-1.5 text-xs font-extrabold text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Pick</span>
+              </button>
               <button
                 onClick={() => setShowAdd(true)}
                 className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold text-white shadow-2xs transition cursor-pointer"
@@ -967,14 +968,21 @@ export default function App() {
             >
               <Plus className="w-3.5 h-3.5" /> Add
             </button>
-            {isLists && (section === 'restaurants' || section === 'dates') && (
-              <button
-                onClick={handleSurprise}
-                className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-3 py-1.5 text-xs font-bold text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
-              >
-                <Shuffle className="w-3.5 h-3.5" /> Surprise
-              </button>
-            )}
+            <button
+              onClick={() => (section === 'dates' && isLists ? handleSurprise() : setShowSmartPick(true))}
+              className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-3 py-1.5 text-xs font-extrabold text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
+              title="Smart restaurant matcher (budget, distance, craving) + AI Scout"
+            >
+              {section === 'dates' && isLists ? (
+                <>
+                  <Shuffle className="w-3.5 h-3.5" /> Surprise
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5" /> Pick Tonight
+                </>
+              )}
+            </button>
             <div className="h-5 w-px bg-[#E8C5D2] mx-0.5" />
             <button
               onClick={() => setShowSync(true)}
@@ -2281,6 +2289,15 @@ export default function App() {
             setData(resetLocalData());
           }}
           onClose={() => setShowSync(false)}
+        />
+      )}
+
+      {showSmartPick && (
+        <SmartPickModal
+          restaurants={data.restaurants}
+          syncCfg={syncCfg}
+          onSaveScouted={(payload) => handleAddItem('restaurants', payload)}
+          onClose={() => setShowSmartPick(false)}
         />
       )}
 
