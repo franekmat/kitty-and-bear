@@ -582,12 +582,12 @@ export const LondonMapView: React.FC<Props> = ({
     (minRomance > 0 ? 1 : 0);
 
   return (
-    <div className="space-y-4">
-      {/* Top Filter & Layer Control Card */}
-      <div className="rounded-3xl bg-white border border-[#ECCAD6] shadow-2xs p-4 space-y-3">
-        {/* Row 1: Section Category Toggles + Search + Add */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-3">
+      {/* Ultra-Slim Map Control Bar (keeps 70%+ of mobile & desktop screen for the map!) */}
+      <div className="rounded-2xl bg-white border border-[#ECCAD6] shadow-2xs p-2.5 sm:p-3 space-y-2">
+        {/* Row 1: Category toggles + Search + Filters/Layers toggle + Fit */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
             {(['restaurants', 'dates', 'winter', 'home'] as SectionKey[]).map((key) => {
               const st = SECTION_STYLE[key];
               const count = sectionCounts[key];
@@ -597,7 +597,7 @@ export const LondonMapView: React.FC<Props> = ({
                 <button
                   key={key}
                   onClick={() => toggleSection(key)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold border transition cursor-pointer shadow-2xs"
+                  className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-extrabold border transition cursor-pointer shadow-2xs"
                   style={
                     on
                       ? { backgroundColor: st.color, color: '#FFFFFF', borderColor: 'transparent' }
@@ -605,7 +605,7 @@ export const LondonMapView: React.FC<Props> = ({
                   }
                 >
                   <span>{st.emoji}</span>
-                  <span>{st.label}</span>
+                  <span>{st.shortLabel}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.2 text-[10px] ${
                       on ? 'bg-white/25 text-white' : 'bg-[#F5E7EC] text-[#7D4F5E]'
@@ -616,46 +616,22 @@ export const LondonMapView: React.FC<Props> = ({
                 </button>
               );
             })}
-
-            <button
-              onClick={() => setShowHomePin((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold border transition cursor-pointer ${
-                showHomePin
-                  ? 'bg-[#FDF4E2] text-[#9A5D14] border-[#EED29F]'
-                  : 'bg-white text-[#9D7A84] border-[#EAD4DC]'
-              }`}
-              title="Toggle our Stratford home pin"
-            >
-              🏠 Home
-            </button>
-
-            <button
-              onClick={() => setShowRadiusRings((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                showRadiusRings
-                  ? 'bg-[#FBF0E4] text-[#9A5520] border-[#ECC7A4]'
-                  : 'bg-white text-[#8D6170] border-[#EAD4DC] hover:bg-[#FFF5F8]'
-              }`}
-              title="Show 2.5km & 6.5km rings around Stratford home"
-            >
-              ◎ Rings
-            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#AE768A] absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end">
+            <div className="relative flex-1 sm:w-52">
+              <Search className="w-3.5 h-3.5 text-[#AE768A] absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter pins by name, cuisine, area…"
-                className="w-56 sm:w-64 rounded-full border border-[#E7C6D2] bg-[#FFFBFD] pl-8 pr-7 py-1.5 text-xs font-semibold text-[#4A2C38] placeholder:text-[#B38E9B] focus:outline-none focus:ring-2 focus:ring-[#D87B97]"
+                placeholder="Search pins…"
+                className="w-full rounded-full border border-[#E7C6D2] bg-[#FFFBFD] pl-8 pr-7 py-1 text-xs font-semibold text-[#4A2C38] placeholder:text-[#B38E9B] focus:outline-none focus:ring-2 focus:ring-[#D87B97]"
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#A77486] hover:text-[#6B253E] cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#A77486] hover:text-[#6B253E] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -664,14 +640,15 @@ export const LondonMapView: React.FC<Props> = ({
 
             <button
               onClick={() => setShowAdvanced((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold border transition cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold border transition cursor-pointer ${
                 showAdvanced || activeFilterCount > 0
                   ? 'bg-[#FDF0F4] border-[#DDA8BC] text-[#9E3355]'
                   : 'bg-white border-[#E7C6D2] text-[#7D4B5D] hover:bg-[#FFF5F8]'
               }`}
+              title="Filters, map style & Stratford rings"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              Filters
+              <span>Filters</span>
               {activeFilterCount > 0 && (
                 <span className="rounded-full bg-[#C95D7E] text-white px-1.5 text-[10px]">
                   {activeFilterCount}
@@ -681,54 +658,77 @@ export const LondonMapView: React.FC<Props> = ({
 
             <button
               onClick={fitVisiblePins}
-              className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E7C6D2] px-3 py-1.5 text-xs font-bold text-[#7D4B5D] hover:bg-[#FFF5F8] transition cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white border border-[#E7C6D2] px-2.5 py-1 text-xs font-bold text-[#7D4B5D] hover:bg-[#FFF5F8] transition cursor-pointer"
               title="Zoom map to fit visible London pins"
             >
-              <Compass className="w-3.5 h-3.5 text-[#C95D7E]" /> Fit London
+              <Compass className="w-3.5 h-3.5 text-[#C95D7E]" />
+              <span className="hidden sm:inline">Fit</span>
             </button>
           </div>
         </div>
 
-        {/* Row 2: Quick London Region Jumps + Map Style Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#F6E4EB]">
-          <div className="flex flex-wrap items-center gap-1">
-            {REGIONS.map((reg) => (
-              <button
-                key={reg.id}
-                onClick={() => {
-                  if (reg.id === 'daytrips') setIncludeDayTrips(true);
-                  mapRef.current?.flyTo(reg.center, reg.zoom, { duration: 0.7 });
-                }}
-                className="rounded-full bg-[#FFF7F9] hover:bg-[#FBE6EE] border border-[#F0D6DF] px-2.5 py-1 text-[11px] font-bold text-[#7D475B] transition cursor-pointer"
-              >
-                {reg.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#A56E82]" />
-            <div className="inline-flex rounded-full bg-[#FAF0F4] border border-[#EAD0D9] p-0.5 text-[11px] font-bold">
-              {(['street', 'osm', 'ivory', 'satellite'] as TileStyleKey[]).map((key) => (
-                <button
-                  key={key}
-                  onClick={() => setTileStyle(key)}
-                  className={`rounded-full px-2.5 py-0.5 transition cursor-pointer ${
-                    tileStyle === key
-                      ? 'bg-white text-[#8E2B4B] shadow-2xs'
-                      : 'text-[#8C5F6E] hover:text-[#5E283C]'
-                  }`}
-                >
-                  {TILE_LAYERS[key].label}
-                </button>
-              ))}
-            </div>
-          </div>
+        {/* Row 2: Single Horizontal Region Jump Strip (zero wrapping on mobile!) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-[#F6E4EB]">
+          {REGIONS.map((reg) => (
+            <button
+              key={reg.id}
+              onClick={() => {
+                if (reg.id === 'daytrips') setIncludeDayTrips(true);
+                mapRef.current?.flyTo(reg.center, reg.zoom, { duration: 0.7 });
+              }}
+              className="shrink-0 whitespace-nowrap rounded-full bg-[#FFF7F9] hover:bg-[#FBE6EE] border border-[#F0D6DF] px-2.5 py-0.5 text-[11px] font-bold text-[#7D475B] transition cursor-pointer"
+            >
+              {reg.label}
+            </button>
+          ))}
         </div>
 
-        {/* Optional Expanded Filters Panel */}
+        {/* Optional Expanded Filters & Map Style Panel */}
         {showAdvanced && (
-          <div className="rounded-2xl bg-[#FFF9FB] border border-[#F1D8E1] p-3.5 space-y-3 text-xs">
+          <div className="rounded-2xl bg-[#FFF9FB] border border-[#F1D8E1] p-3 space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#F3DCE5]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  onClick={() => setShowHomePin((v) => !v)}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold border transition cursor-pointer ${
+                    showHomePin
+                      ? 'bg-[#FDF4E2] text-[#9A5D14] border-[#EED29F]'
+                      : 'bg-white text-[#9D7A84] border-[#EAD4DC]'
+                  }`}
+                >
+                  🏠 Stratford Home
+                </button>
+                <button
+                  onClick={() => setShowRadiusRings((v) => !v)}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold border transition cursor-pointer ${
+                    showRadiusRings
+                      ? 'bg-[#FBF0E4] text-[#9A5520] border-[#ECC7A4]'
+                      : 'bg-white text-[#8D6170] border-[#EAD4DC]'
+                  }`}
+                >
+                  ◎ Distance Rings
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <Layers className="w-3.5 h-3.5 text-[#A56E82] shrink-0" />
+                <div className="inline-flex rounded-full bg-[#FAF0F4] border border-[#EAD0D9] p-0.5 text-[11px] font-bold">
+                  {(['street', 'osm', 'ivory', 'satellite'] as TileStyleKey[]).map((key) => (
+                    <button
+                      key={key}
+                      onClick={() => setTileStyle(key)}
+                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 transition cursor-pointer ${
+                        tileStyle === key
+                          ? 'bg-white text-[#8E2B4B] shadow-2xs'
+                          : 'text-[#8C5F6E] hover:text-[#5E283C]'
+                      }`}
+                    >
+                      {TILE_LAYERS[key].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Status Filter */}
               <div className="flex flex-wrap items-center gap-1.5">
@@ -857,7 +857,7 @@ export const LondonMapView: React.FC<Props> = ({
       {/* Main Split: Interactive Map + Synced Places Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Map Canvas Container */}
-        <div className="kb-map lg:col-span-8 relative rounded-[30px] overflow-hidden border-2 border-[#ECC6D3] shadow-md bg-[#F5EFEA] h-[540px] sm:h-[640px]">
+        <div className="kb-map lg:col-span-8 relative rounded-[26px] overflow-hidden border-2 border-[#ECC6D3] shadow-md bg-[#F5EFEA] h-[62vh] min-h-[420px] max-h-[600px]">
           <div ref={mapContainerRef} className="w-full h-full z-0" />
 
           {/* Top-left floating counter & geocoder status */}

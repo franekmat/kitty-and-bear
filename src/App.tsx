@@ -203,8 +203,9 @@ export default function App() {
   const [data, setData] = useState<AppData>(() => loadLocalData());
   const [syncCfg, setSyncCfg] = useState<SyncConfig>(() => loadSyncConfig());
   const [section, setSection] = useState<SectionKey>('restaurants');
-  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map' | 'quest'>('cards');
-  const [winterMode, setWinterMode] = useState<'items' | 'guide'>('items');
+  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map' | 'quest' | 'guide'>('cards');
+  const [lastListView, setLastListView] = useState<'cards' | 'table'>('cards');
+  const [showFilters, setShowFilters] = useState(false);
   const [mapFocusSection, setMapFocusSection] = useState<SectionKey | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncState, setSyncState] = useState<'idle' | 'ok' | 'error'>('idle');
@@ -810,7 +811,20 @@ export default function App() {
   const isCompact = viewMode === 'table';
   const isMap = viewMode === 'map';
   const isQuest = viewMode === 'quest';
-  const isSlimHeader = isCompact || isMap || isQuest;
+  const isGuide = viewMode === 'guide';
+  const isLists = viewMode === 'cards' || viewMode === 'table';
+
+  const advancedFilterCount =
+    selectedTiers.length +
+    (maxBudget < budgetCap ? 1 : 0) +
+    (minRomance > 0 ? 1 : 0) +
+    (selectedBookingOrSetting !== 'All' ? 1 : 0) +
+    selectedStatuses.length;
+
+  const setListSubView = (mode: 'cards' | 'table') => {
+    setLastListView(mode);
+    setViewMode(mode);
+  };
 
   const romanceCellBg = (n: number) => {
     if (n >= 5) return 'bg-[#F8C8DA] text-[#8E1F47] font-extrabold';
@@ -829,116 +843,61 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF9FA] pb-20">
+    <div className="min-h-screen bg-[#FFF9FA] pb-16">
       {/* Top stationery ribbon */}
-      <div className="h-2 w-full" style={{ backgroundColor: theme.accent }} />
+      <div className="h-1.5 w-full" style={{ backgroundColor: isGuide ? '#7A4D91' : theme.accent }} />
 
-      {/* Storybook Hero Header (automatically slims down in Compact Sheet & London Map views!) */}
-      <header className={`${isSlimHeader ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 pt-4 transition-all`}>
-        {isSlimHeader ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FDF0F4] border border-[#ECC6D3] px-4 py-2.5 shadow-2xs">
-            <div className="flex items-center gap-3">
+      {/* ONE Unified, Sleek Responsive Top App Bar (Zero Shifting Labels, Zero Clipping!) */}
+      <header className="max-w-[1440px] mx-auto px-3 sm:px-6 pt-3">
+        <div className="rounded-2xl bg-[#FDF0F4] border border-[#ECC6D3] px-3 sm:px-4 py-2.5 shadow-2xs space-y-2.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-3">
+          {/* Brand + Right Utilities (Mobile Row 1 / Desktop Left) */}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              onClick={() => setViewMode(lastListView)}
+              className="flex items-center gap-2.5 text-left cursor-pointer group min-w-0"
+              title="Kitty & Bear — London Guide"
+            >
               <img
                 src="./kitty-and-bear.jpg"
                 alt="Kitty & Bear"
-                className="w-20 h-14 object-contain rounded-xl mix-blend-multiply"
+                className="w-11 h-9 object-contain rounded-lg mix-blend-multiply shrink-0"
               />
-              <div>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-[#8E2B4B] leading-tight">
+              <div className="min-w-0">
+                <h1 className="font-display text-lg sm:text-xl font-bold text-[#8E2B4B] leading-none truncate group-hover:text-[#6E1F3A] transition">
                   Kitty &amp; Bear <span className="text-[#D46A8A]">♡</span>
                 </h1>
-                <p className="font-editorial italic text-xs text-[#7E4D5E]">
-                  {isQuest
-                    ? 'Step-by-step live navigator · Exits, 1-tap Google Maps & side quests'
-                    : isMap
-                      ? 'Interactive London map · Restaurants, dates & stores around Stratford'
-                      : theme.subtitle}
+                <p className="text-[11px] font-semibold text-[#8C5B6C] truncate mt-0.5 hidden sm:block">
+                  Stratford, London · Shared Guide
                 </p>
               </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href="https://love.franekmat.com/"
-                className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-3 py-1.5 text-xs font-bold text-[#9E3355] hover:bg-[#FFF5F8] transition"
-              >
-                ♡ Home
-              </a>
-              <div className="inline-flex rounded-full bg-white border-2 border-[#DFAAC0] p-0.5 text-xs font-extrabold shadow-2xs">
+            </button>
+
+            {/* Mobile-only quick right actions (+ Add & Sync) */}
+            <div className="flex items-center gap-1.5 lg:hidden shrink-0">
+              {isLists && (section === 'restaurants' || section === 'dates') && (
                 <button
-                  onClick={() => setViewMode('cards')}
-                  className="inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
+                  onClick={handleSurprise}
+                  title="Surprise pick!"
+                  className="rounded-full bg-white border border-[#E5B4C5] p-2 text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Cards</span>
+                  <Shuffle className="w-3.5 h-3.5" />
                 </button>
-                <button
-                  onClick={() => setViewMode('table')}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
-                    isCompact ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
-                  }`}
-                >
-                  <TableIcon className="w-3.5 h-3.5" />
-                  <span>Sheet</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setMapFocusSection(null);
-                    setViewMode('map');
-                  }}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
-                    isMap ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
-                  }`}
-                >
-                  <MapIcon className="w-3.5 h-3.5" />
-                  <span>London Map</span>
-                </button>
-                <button
-                  onClick={() => setViewMode('quest')}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
-                    isQuest ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
-                  }`}
-                >
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>Live Quest</span>
-                </button>
-              </div>
-              <button
-                onClick={() => {
-                  setSection('winter');
-                  setWinterMode('guide');
-                  setViewMode('cards');
-                }}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F6F0FA] border border-[#DAC2E6] px-3 py-1.5 text-xs font-bold text-[#6B3E80] hover:bg-[#EDE0F5] transition cursor-pointer"
-                title="Open Kitty's interactive Coat Guide & Saturday Shopping Plan"
-              >
-                <BookOpen className="w-3.5 h-3.5" /> Coat Plan
-              </button>
+              )}
               <button
                 onClick={() => setShowAdd(true)}
-                className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold text-white shadow-2xs transition cursor-pointer"
                 style={{ backgroundColor: theme.accent }}
               >
                 <Plus className="w-3.5 h-3.5" /> Add
               </button>
-              {(section === 'restaurants' || section === 'dates') && (
-                <button
-                  onClick={handleSurprise}
-                  className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-3 py-1.5 text-xs font-bold text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
-                >
-                  <Shuffle className="w-3.5 h-3.5" /> Surprise
-                </button>
-              )}
               <button
                 onClick={() => setShowSync(true)}
-                title={syncError || 'Configure Google Sheet live sync'}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  syncState === 'error'
-                    ? 'bg-[#FFF5E6] border-[#F0C28A] text-[#9A5316] hover:bg-[#FFEDD6]'
-                    : 'bg-white/90 border-[#E8C0CE] text-[#7E4D5E] hover:bg-white'
-                }`}
+                title={syncError || 'Google Sheet live sync settings'}
+                className="rounded-full bg-white border border-[#E8C0CE] p-2 text-[#7E4D5E] cursor-pointer"
+                aria-label="Sync settings"
               >
                 <span
-                  className={`w-2 h-2 rounded-full ${
+                  className={`block w-2.5 h-2.5 rounded-full ${
                     syncState === 'ok'
                       ? 'bg-[#34A86B]'
                       : syncState === 'error'
@@ -946,230 +905,165 @@ export default function App() {
                         : 'bg-[#D99AB0]'
                   }`}
                 />
-                {syncState === 'ok'
-                  ? 'Live Sync'
-                  : syncState === 'error'
-                    ? 'Sync needs access'
-                    : syncCfg.endpointUrl
-                      ? 'Connecting…'
-                      : 'Sheet Sync'}
               </button>
-              {syncCfg.endpointUrl && (
-                <button
-                  onClick={handleManualRefresh}
-                  className="rounded-full bg-white/90 border border-[#E8C0CE] p-1.5 text-[#7E4D5E] hover:bg-white transition cursor-pointer"
-                  title="Refresh from Google Sheet"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                </button>
-              )}
-              <a
-                href={data.spreadsheetUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#9E4968] hover:underline px-1.5"
-              >
-                Sheet <ExternalLink className="w-3 h-3" />
-              </a>
             </div>
           </div>
-        ) : (
-        <div className="relative overflow-hidden rounded-3xl bg-[#FDF0F4] border border-[#ECC6D3] shadow-xs">
-          <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-            <div className="md:col-span-7 p-6 sm:p-8 space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-[#EBC5D3] px-3.5 py-1 text-xs font-bold text-[#9E3355]">
-                <span>Stratford, London</span>
-                <span className="opacity-40">·</span>
-                <span>Our shared guide ♡</span>
-              </div>
 
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#8E2B4B]">
-                Kitty &amp; Bear <span className="text-[#D46A8A]">♡</span>
-              </h1>
-              <p className="font-editorial italic text-sm sm:text-base text-[#7E4D5E] max-w-xl">
-                Pick tonight&apos;s dinner, plan a cosy London outing, compare winter coats, or tick off our new home list.
-              </p>
+          {/* Primary 4-Mode Navigation Segmented Bar (Always 1 crisp row, fits 390px cleanly!) */}
+          <div className="grid grid-cols-4 lg:inline-flex rounded-full bg-white border border-[#E4B8C8] p-0.5 text-xs font-extrabold shadow-2xs">
+            <button
+              onClick={() => setViewMode(lastListView)}
+              className={`inline-flex items-center justify-center gap-1 rounded-full px-2 sm:px-3.5 py-1.5 whitespace-nowrap transition cursor-pointer ${
+                isLists ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span>Lists</span>
+            </button>
+            <button
+              onClick={() => setViewMode('quest')}
+              className={`inline-flex items-center justify-center gap-1 rounded-full px-2 sm:px-3.5 py-1.5 whitespace-nowrap transition cursor-pointer ${
+                isQuest ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5 shrink-0" />
+              <span>Quest</span>
+            </button>
+            <button
+              onClick={() => {
+                setMapFocusSection(null);
+                setViewMode('map');
+              }}
+              className={`inline-flex items-center justify-center gap-1 rounded-full px-2 sm:px-3.5 py-1.5 whitespace-nowrap transition cursor-pointer ${
+                isMap ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
+              }`}
+            >
+              <MapIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>Map</span>
+            </button>
+            <button
+              onClick={() => setViewMode('guide')}
+              className={`inline-flex items-center justify-center gap-1 rounded-full px-2 sm:px-3.5 py-1.5 whitespace-nowrap transition cursor-pointer ${
+                isGuide ? 'bg-[#7A4D91] text-white shadow-2xs' : 'text-[#6B3E80] hover:text-[#4F2A63]'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>Guide</span>
+            </button>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                <button
-                  onClick={() => setShowAdd(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-sm transition cursor-pointer"
-                  style={{ backgroundColor: theme.accent }}
-                >
-                  <Plus className="w-4 h-4" />
-                  Add {section === 'restaurants' ? 'restaurant' : section === 'dates' ? 'date idea' : section === 'winter' ? 'wardrobe item' : 'home item'}
-                </button>
-
-                {(section === 'restaurants' || section === 'dates') && (
-                  <button
-                    onClick={handleSurprise}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5B4C5] px-4 py-2.5 text-sm font-bold text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
-                  >
-                    <Shuffle className="w-4 h-4" />
-                    Surprise us!
-                  </button>
-                )}
-
-                <div className="inline-flex rounded-full bg-white border-2 border-[#DFAAC0] p-1 text-xs sm:text-sm font-extrabold shadow-2xs">
-                  <button
-                    onClick={() => setViewMode('cards')}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer bg-[#C95D7E] text-white shadow-2xs"
-                  >
-                    <LayoutGrid className="w-4 h-4" />
-                    <span>Cards</span>
-                  </button>
-                  <button
-                    onClick={() => setViewMode('table')}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
-                  >
-                    <TableIcon className="w-4 h-4" />
-                    <span>Sheet</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setMapFocusSection(null);
-                      setViewMode('map');
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
-                  >
-                    <MapIcon className="w-4 h-4" />
-                    <span>London Map</span>
-                  </button>
-                  <button
-                    onClick={() => setViewMode('quest')}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
-                  >
-                    <Compass className="w-4 h-4" />
-                    <span>Live Quest</span>
-                  </button>
-                </div>
-
-                <button
-                  onClick={() => {
-                    setSection('winter');
-                    setWinterMode('guide');
-                    setViewMode('cards');
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F0FA] border border-[#D8BFE6] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#6B3E80] hover:bg-[#ECE0F4] transition cursor-pointer shadow-2xs"
-                  title="Open Kitty's interactive Coat Guide & Saturday Shopping Plan"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>Coat Plan</span>
-                </button>
-
-                <button
-                  onClick={() => setShowSync(true)}
-                  title={syncError || 'Configure Google Sheet live sync'}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-xs font-bold transition cursor-pointer ${
-                    syncState === 'error'
-                      ? 'bg-[#FFF5E6] border-[#F0C28A] text-[#9A5316] hover:bg-[#FFEDD6]'
-                      : 'bg-white/85 border-[#E8C0CE] text-[#7E4D5E] hover:bg-white'
-                  }`}
-                >
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      syncState === 'ok'
-                        ? 'bg-[#34A86B]'
-                        : syncState === 'error'
-                          ? 'bg-[#E5922E]'
-                          : 'bg-[#D99AB0]'
-                    }`}
-                  />
-                  {syncState === 'ok'
-                    ? 'Live Sheet Sync'
+          {/* Desktop-only Right Action Group (Clean, consistent labels!) */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setShowAdd(true)}
+              className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold text-white shadow-2xs transition cursor-pointer"
+              style={{ backgroundColor: theme.accent }}
+            >
+              <Plus className="w-3.5 h-3.5" /> Add
+            </button>
+            {isLists && (section === 'restaurants' || section === 'dates') && (
+              <button
+                onClick={handleSurprise}
+                className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-3 py-1.5 text-xs font-bold text-[#9E3355] hover:bg-[#FFF5F8] transition cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" /> Surprise
+              </button>
+            )}
+            <div className="h-5 w-px bg-[#E8C5D2] mx-0.5" />
+            <button
+              onClick={() => setShowSync(true)}
+              title={syncError || 'Google Sheet live sync status'}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                syncState === 'error'
+                  ? 'bg-[#FFF5E6] border-[#F0C28A] text-[#9A5316]'
+                  : 'bg-white/90 border-[#E8C0CE] text-[#7E4D5E] hover:bg-white'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  syncState === 'ok'
+                    ? 'bg-[#34A86B]'
                     : syncState === 'error'
-                      ? 'Sync needs access'
-                      : syncCfg.endpointUrl
-                        ? 'Connecting…'
-                        : 'Connect Sheet Sync'}
-                </button>
-
-                {syncCfg.endpointUrl && (
-                  <button
-                    onClick={handleManualRefresh}
-                    className="rounded-full bg-white/85 border border-[#E8C0CE] p-2.5 text-[#7E4D5E] hover:bg-white transition cursor-pointer"
-                    title="Refresh from Google Sheet"
-                  >
-                    <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-                  </button>
-                )}
-
-                <a
-                  href="https://love.franekmat.com/"
-                  className="inline-flex items-center gap-1 rounded-full bg-white border border-[#E5B4C5] px-3.5 py-2.5 text-xs font-bold text-[#9E3355] hover:bg-[#FFF5F8] transition"
-                >
-                  ♡ Home
-                </a>
-
-                <a
-                  href={data.spreadsheetUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#9E4968] hover:underline px-2 py-1"
-                >
-                  Google Sheet <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Custom Polar Bear + White Kitty Storybook Illustration */}
-            <div className="md:col-span-5 flex items-center justify-center bg-[#FDF0F4] px-4 pb-4 md:pb-0">
-              <img
-                src="./kitty-and-bear.jpg"
-                alt="Fluffy white polar bear wearing a red scarf sitting beside a tiny white kitten with a pink bow"
-                className="w-full max-w-[340px] md:max-w-[380px] h-auto object-contain rounded-2xl mix-blend-multiply"
+                      ? 'bg-[#E5922E]'
+                      : 'bg-[#D99AB0]'
+                }`}
               />
-            </div>
+              <span>{syncState === 'error' ? 'Sync fix' : 'Sync'}</span>
+            </button>
+            {syncCfg.endpointUrl && (
+              <button
+                onClick={handleManualRefresh}
+                className="rounded-full bg-white/90 border border-[#E8C0CE] p-1.5 text-[#7E4D5E] hover:bg-white transition cursor-pointer"
+                title="Refresh from Google Sheet"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+              </button>
+            )}
+            <a
+              href="https://love.franekmat.com/"
+              className="rounded-full bg-white/90 border border-[#E5B4C5] px-2.5 py-1.5 text-[11px] font-bold text-[#9E3355] hover:bg-white transition"
+              title="Back to love.franekmat.com"
+            >
+              ♡ Love
+            </a>
+            <a
+              href={data.spreadsheetUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#9E4968] hover:underline px-1"
+              title="Open raw Google Sheet"
+            >
+              G-Sheet <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         </div>
-        )}
 
-        {/* 4 Section Tabs (hidden in unified London Map & Live Quest views) */}
-        {!isMap && !isQuest && (
-        <nav className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {(Object.keys(SECTION_THEMES) as SectionKey[]).map((key) => {
-            const t = SECTION_THEMES[key];
-            const active = section === key;
-            const count =
-              key === 'restaurants'
-                ? data.restaurants.length
-                : key === 'dates'
-                  ? data.dates.length
-                  : key === 'winter'
-                    ? data.winter.length
-                    : data.home.length;
+        {/* 4 Section Tabs (Only shown in Lists mode! Icons use shrink-0 so Snowflake never squishes!) */}
+        {isLists && (
+          <nav className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(Object.keys(SECTION_THEMES) as SectionKey[]).map((key) => {
+              const t = SECTION_THEMES[key];
+              const active = section === key;
+              const count =
+                key === 'restaurants'
+                  ? data.restaurants.length
+                  : key === 'dates'
+                    ? data.dates.length
+                    : key === 'winter'
+                      ? data.winter.length
+                      : data.home.length;
 
-            return (
-              <button
-                key={key}
-                onClick={() => switchSection(key)}
-                className={`flex items-center justify-between gap-1.5 rounded-2xl px-3 sm:px-4 py-3 text-left border transition cursor-pointer ${
-                  active
-                    ? 'shadow-sm text-white border-transparent'
-                    : 'bg-white border-[#EFE0E6] text-[#5C3A47] hover:border-[#DFC2CD]'
-                }`}
-                style={active ? { backgroundColor: t.accent } : undefined}
-              >
-                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                  {t.icon}
-                  <span className="font-bold text-xs sm:text-sm whitespace-nowrap">{t.label}</span>
-                </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
-                    active ? 'bg-white/25 text-white' : 'bg-[#FDF0F4] text-[#9E3355]'
+              return (
+                <button
+                  key={key}
+                  onClick={() => switchSection(key)}
+                  className={`flex items-center justify-between gap-1.5 rounded-2xl px-3 py-2 text-left border transition cursor-pointer ${
+                    active
+                      ? 'shadow-xs text-white border-transparent'
+                      : 'bg-white border-[#EFE0E6] text-[#5C3A47] hover:border-[#DFC2CD]'
                   }`}
+                  style={active ? { backgroundColor: t.accent } : undefined}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="shrink-0 flex items-center">{t.icon}</span>
+                    <span className="font-bold text-xs sm:text-sm truncate">{t.label}</span>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                      active ? 'bg-white/25 text-white' : 'bg-[#FDF0F4] text-[#9E3355]'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         )}
       </header>
 
       {/* Main Content */}
-      <main className={`${isSlimHeader ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 mt-4 space-y-4 transition-all`}>
+      <main className="max-w-[1440px] mx-auto px-3 sm:px-6 mt-3 space-y-3 transition-all">
         {isQuest ? (
           <QuestNavigator />
         ) : isMap ? (
@@ -1191,180 +1085,147 @@ export default function App() {
               setShowAdd(true);
             }}
           />
-        ) : (
-        <>
-        {/* Winter Wardrobe Mode Switcher: Interactive Shopping Plan & Coat Guide vs Store/Item Shortlist */}
-        {section === 'winter' && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-[#F6F0FA] border border-[#E0CCE9] px-3.5 py-2.5 shadow-2xs">
-            <div className="inline-flex flex-wrap items-center gap-1.5">
-              <button
-                onClick={() => setWinterMode('guide')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                  winterMode === 'guide'
-                    ? 'bg-[#7A4D91] text-white shadow-xs'
-                    : 'bg-white text-[#6B3E80] border border-[#DECBE7] hover:bg-[#FAF5FC]'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Coat Guide &amp; Sat Plan</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                    winterMode === 'guide' ? 'bg-white/20 text-white' : 'bg-[#F4ECFA] text-[#7A4D91]'
-                  }`}
-                >
-                  5 Photos · Checklist
-                </span>
-              </button>
-              <button
-                onClick={() => setWinterMode('items')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                  winterMode === 'items'
-                    ? 'bg-[#7A4D91] text-white shadow-xs'
-                    : 'bg-white text-[#6B3E80] border border-[#DECBE7] hover:bg-[#FAF5FC]'
-                }`}
-              >
-                <Snowflake className="w-3.5 h-3.5" />
-                <span>Stores &amp; Shortlist ({data.winter.length})</span>
-              </button>
-            </div>
-            <button
-              onClick={() => {
-                setMapFocusSection('winter');
-                setViewMode('map');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-[#FAF4FC] border border-[#DECBE7] px-3 py-1.5 text-xs font-bold text-[#6B3E80] transition cursor-pointer"
-            >
-              <MapIcon className="w-3.5 h-3.5" /> View Coat Stores on Map
-            </button>
-          </div>
-        )}
-
-        {section === 'winter' && winterMode === 'guide' ? (
+        ) : isGuide ? (
           <WinterShoppingGuide
+            winterCount={data.winter.length}
             onOpenWinterMap={() => {
               setMapFocusSection('winter');
               setViewMode('map');
             }}
-            onSwitchToItems={() => setWinterMode('items')}
+            onSwitchToItems={() => {
+              setSection('winter');
+              setViewMode(lastListView);
+            }}
           />
         ) : (
         <>
-        {/* Boutique Storefront Filter & 1-Click Sort Bar */}
+        {/* Slim, Uncluttered Filter & Sort Bar (First Card Appears Immediately Above the Fold!) */}
         <section
-          className={`rounded-3xl border ${isCompact ? 'p-3.5 sm:p-4 space-y-2.5' : 'p-4 sm:p-5 space-y-4'} shadow-xs`}
+          className="rounded-2xl border p-2.5 sm:p-3 space-y-2 shadow-2xs"
           style={{ backgroundColor: theme.softBg, borderColor: theme.softBorder }}
         >
-          {/* Row 1: Search + 1-Click Sort Buttons + View Toggle */}
-          <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#A06B7D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          {/* Row 1: Search + Compact Sort Dropdown + Collapsible Filters Button + Single Cards/Table Switcher */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[170px]">
+              <Search className="w-3.5 h-3.5 text-[#A06B7D] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={
                   section === 'restaurants'
-                    ? 'Search dish, area, Greater Anglia, oysters, dim sum...'
+                    ? 'Search dish, cuisine, area…'
                     : section === 'dates'
-                      ? 'Search area, Overground, indoor, Kew, sunset...'
+                      ? 'Search area, indoor, Kew…'
                       : section === 'winter'
-                        ? 'Search down coat, Westfield, Arket, merino...'
-                        : 'Search room, rice cooker, desk, mirror...'
+                        ? 'Search down coat, merino, boots…'
+                        : 'Search room, store, pillow…'
                 }
-                className="w-full rounded-full bg-white border border-[#E5C5D1] pl-10 pr-9 py-2.5 text-sm text-[#4A2C38] placeholder:text-[#AE8795] focus:outline-none focus:ring-2 focus:ring-[#D4839E]"
+                className="w-full rounded-full bg-white border border-[#E5C5D1] pl-8 pr-7 py-1.5 text-xs sm:text-sm text-[#4A2C38] placeholder:text-[#AE8795] focus:outline-none focus:ring-2 focus:ring-[#D4839E]"
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A06B7D] hover:text-[#6B253E]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#A06B7D] hover:text-[#6B253E] cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* 1-Click Sort Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#8C5A6C] mr-1 inline-flex items-center gap-1">
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Sort:
-              </span>
-              {(section === 'restaurants'
-                ? ([
-                    ['budget', '£ Price'],
-                    ['romance', '♡ Romance'],
-                    ['rating', '★ Google'],
-                    ['travel', '🚆 Travel'],
-                    ['name', 'A–Z'],
-                  ] as [SortField, string][])
-                : section === 'dates'
+            {/* Compact Sort Selector + Asc/Desc Flip */}
+            <div className="inline-flex items-center rounded-full bg-white border border-[#E4C7D2] pl-2.5 pr-1 py-0.5 text-xs font-bold text-[#5C3A47]">
+              <select
+                value={sortField}
+                onChange={(e) => {
+                  const next = e.target.value as SortField;
+                  setSortField(next);
+                  setSortDir(next === 'romance' || next === 'rating' ? 'desc' : 'asc');
+                }}
+                aria-label="Sort by"
+                className="bg-transparent text-xs font-bold text-[#5C3A47] focus:outline-none cursor-pointer pr-1"
+              >
+                {(section === 'restaurants'
                   ? ([
-                      ['budget', '£ Price'],
-                      ['romance', '♡ Romance'],
-                      ['travel', '🚆 Travel'],
-                      ['name', 'A–Z'],
+                      ['budget', 'Sort: £ Price'],
+                      ['romance', 'Sort: ♡ Romance'],
+                      ['rating', 'Sort: ★ Google'],
+                      ['travel', 'Sort: 🚆 Travel'],
+                      ['name', 'Sort: A–Z'],
                     ] as [SortField, string][])
-                  : ([
-                      ['priority', 'Priority'],
-                      ['budget', '£ Price'],
-                      ['status', 'Status'],
-                      ['name', 'A–Z'],
-                    ] as [SortField, string][])
-              ).map(([field, label]) => {
-                const active = sortField === field;
-                return (
-                  <button
-                    key={field}
-                    onClick={() => toggleSort(field)}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                      active
-                        ? 'text-white border-transparent shadow-xs'
-                        : 'bg-white text-[#5C3A47] border-[#E4C7D2] hover:bg-[#FFF9FB]'
-                    }`}
-                    style={active ? { backgroundColor: theme.accent } : undefined}
-                  >
-                    <span>{label}</span>
-                    {renderSortIcon(field)}
-                  </button>
-                );
-              })}
+                  : section === 'dates'
+                    ? ([
+                        ['budget', 'Sort: £ Price'],
+                        ['romance', 'Sort: ♡ Romance'],
+                        ['travel', 'Sort: 🚆 Travel'],
+                        ['name', 'Sort: A–Z'],
+                      ] as [SortField, string][])
+                    : ([
+                        ['priority', 'Sort: Priority'],
+                        ['budget', 'Sort: £ Price'],
+                        ['status', 'Sort: Status'],
+                        ['name', 'Sort: A–Z'],
+                      ] as [SortField, string][])
+                ).map(([field, label]) => (
+                  <option key={field} value={field}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                className="rounded-full p-1 hover:bg-[#FDF0F4] text-[#8C5366] cursor-pointer"
+                title={sortDir === 'asc' ? 'Ascending (click to flip)' : 'Descending (click to flip)'}
+              >
+                {renderSortIcon(sortField)}
+              </button>
+            </div>
 
-              {/* Prominent Card vs Compact Sheet View Switcher */}
-              <div className="ml-1 inline-flex rounded-full bg-white border border-[#E4C7D2] p-0.5 text-xs font-bold">
-                <button
-                  onClick={() => setViewMode('cards')}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
-                    viewMode === 'cards' ? 'bg-[#FDF0F4] text-[#9E3355] shadow-2xs' : 'text-[#8C6A77] hover:text-[#6B253E]'
-                  }`}
-                  title="Card view"
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Cards</span>
-                </button>
-                <button
-                  onClick={() => setViewMode('table')}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
-                    viewMode === 'table' ? 'bg-[#FDF0F4] text-[#9E3355] shadow-2xs' : 'text-[#8C6A77] hover:text-[#6B253E]'
-                  }`}
-                  title="Compact spreadsheet view"
-                >
-                  <TableIcon className="w-3.5 h-3.5" />
-                  <span>Compact sheet</span>
-                </button>
-              </div>
+            {/* Collapsible Filters Drawer Toggle */}
+            <button
+              onClick={() => setShowFilters((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold border transition cursor-pointer ${
+                showFilters || advancedFilterCount > 0
+                  ? 'bg-white border-[#D692AB] text-[#9E3355] shadow-2xs'
+                  : 'bg-white/90 border-[#E4C7D2] text-[#6E4555] hover:bg-white'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filters</span>
+              {advancedFilterCount > 0 && (
+                <span className="rounded-full bg-[#C95D7E] text-white px-1.5 text-[10px]">
+                  {advancedFilterCount}
+                </span>
+              )}
+            </button>
+
+            {/* Single Cards vs Table Toggle (never duplicated in header!) */}
+            <div className="inline-flex rounded-full bg-white border border-[#E4C7D2] p-0.5 text-xs font-bold">
+              <button
+                onClick={() => setListSubView('cards')}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
+                  viewMode === 'cards' ? 'bg-[#FDF0F4] text-[#9E3355] shadow-2xs' : 'text-[#8C6A77] hover:text-[#6B253E]'
+                }`}
+                title="Card view"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+              <button
+                onClick={() => setListSubView('table')}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
+                  viewMode === 'table' ? 'bg-[#FDF0F4] text-[#9E3355] shadow-2xs' : 'text-[#8C6A77] hover:text-[#6B253E]'
+                }`}
+                title="Compact table view"
+              >
+                <TableIcon className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Table</span>
+              </button>
             </div>
           </div>
 
-          {/* Row 2: Multi-Select Category Chips */}
+          {/* Row 2: Single Horizontal Scrollable Quick Category Strip (1 clean line even on 390px mobile!) */}
           {categoryOptions.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#8C5A6C] mr-1">
-                {section === 'restaurants'
-                  ? 'Cuisine:'
-                  : section === 'dates'
-                    ? 'Kind:'
-                    : section === 'winter'
-                      ? 'Item:'
-                      : 'Room:'}
-              </span>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               {categoryOptions.map((cat) => {
                 const active = selectedCats.includes(cat);
                 const catIcon = getSectionCategoryIcon(section, cat);
@@ -1373,7 +1234,7 @@ export default function App() {
                   <button
                     key={cat}
                     onClick={() => toggleChip(selectedCats, cat, setSelectedCats)}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold border transition cursor-pointer ${
+                    className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold border transition cursor-pointer ${
                       active
                         ? 'text-white border-transparent shadow-xs'
                         : restStyle
@@ -1391,131 +1252,133 @@ export default function App() {
             </div>
           )}
 
-          {/* Row 3: Transport Tiers + Budget Slider + Min Romance + Sub-filters */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1 border-t border-black/5">
-            {(section === 'restaurants' || section === 'dates') && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#8C5A6C]">
-                  Commute:
+          {/* Collapsible Advanced Filters Drawer (Hidden by default to keep above-the-fold clean!) */}
+          {showFilters && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 border-t border-black/8">
+              {(section === 'restaurants' || section === 'dates') && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C5A6C]">
+                    Commute:
+                  </span>
+                  {(['tier1', 'tier2', 'tier3', 'tier4'] as TravelTier[]).map((tier) => {
+                    const tm = TIER_META[tier];
+                    const active = selectedTiers.includes(tier);
+                    return (
+                      <button
+                        key={tier}
+                        onClick={() => toggleChip(selectedTiers, tier, setSelectedTiers)}
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold border transition cursor-pointer ${
+                          active
+                            ? `${tm.bg} ${tm.text} ${tm.border} ring-2 ring-offset-1 ring-[#D4839E]`
+                            : 'bg-white/90 text-[#6B4A57] border-[#E6CBD5] hover:bg-white'
+                        }`}
+                      >
+                        {tm.symbol} {tm.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Budget Slider */}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C5A6C]">
+                  Max £:
                 </span>
-                {(['tier1', 'tier2', 'tier3', 'tier4'] as TravelTier[]).map((tier) => {
-                  const tm = TIER_META[tier];
-                  const active = selectedTiers.includes(tier);
-                  return (
+                <input
+                  type="range"
+                  min={section === 'home' ? 20 : 25}
+                  max={budgetCap}
+                  step={section === 'home' ? 20 : 5}
+                  value={maxBudget}
+                  onChange={(e) => setMaxBudget(Number(e.target.value))}
+                  className="w-28 accent-[#C95D7E] cursor-pointer"
+                />
+                <span className="text-xs font-extrabold text-[#6B253E] min-w-[46px]">
+                  {maxBudget >= budgetCap ? 'Any' : `≤ £${maxBudget}`}
+                </span>
+              </div>
+
+              {/* Min Romance Hearts */}
+              {(section === 'restaurants' || section === 'dates') && (
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C5A6C] mr-1">
+                    Romance:
+                  </span>
+                  {[1, 2, 3, 4, 5].map((n) => (
                     <button
-                      key={tier}
-                      onClick={() => toggleChip(selectedTiers, tier, setSelectedTiers)}
-                      className={`rounded-full px-2.5 py-1 text-xs font-bold border transition cursor-pointer ${
-                        active
-                          ? `${tm.bg} ${tm.text} ${tm.border} ring-2 ring-offset-1 ring-[#D4839E]`
-                          : 'bg-white/90 text-[#6B4A57] border-[#E6CBD5] hover:bg-white'
+                      key={n}
+                      onClick={() => setMinRomance(minRomance === n ? 0 : n)}
+                      className={`rounded-full px-2 py-0.5 text-xs font-bold border transition cursor-pointer ${
+                        minRomance === n
+                          ? 'bg-[#FCE0EB] text-[#9E2952] border-[#E092AE]'
+                          : 'bg-white/90 text-[#8C5A6C] border-[#E6CBD5] hover:bg-white'
                       }`}
                     >
-                      {tm.symbol} {tm.label}
+                      {n}♡+
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Booking / Setting / EntryType / When quick select */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C5A6C]">
+                  {section === 'restaurants'
+                    ? 'Booking:'
+                    : section === 'dates'
+                      ? 'Setting:'
+                      : section === 'winter'
+                        ? 'Type:'
+                        : 'When:'}
+                </span>
+                <select
+                  value={selectedBookingOrSetting}
+                  onChange={(e) => setSelectedBookingOrSetting(e.target.value)}
+                  className="rounded-full bg-white border border-[#E4C7D2] px-2.5 py-0.5 text-xs font-bold text-[#5C3A47] focus:outline-none"
+                >
+                  <option value="All">Any</option>
+                  {(section === 'restaurants'
+                    ? ['Walk-in', 'Reserve', 'Booked', 'Not checked']
+                    : section === 'dates'
+                      ? ['Indoor', 'Outdoor', 'Either']
+                      : section === 'winter'
+                        ? ['Specific item', 'Physical store', 'Online store']
+                        : ['Before move-in', 'First week', 'First month', 'Later']
+                  ).map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Status filter chips */}
+              <div className="flex flex-wrap items-center gap-1">
+                {STATUS_CYCLE[section].map((st) => {
+                  const active = selectedStatuses.includes(st);
+                  return (
+                    <button
+                      key={st}
+                      onClick={() => toggleChip(selectedStatuses, st, setSelectedStatuses)}
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold border transition cursor-pointer ${
+                        active
+                          ? `${statusBadgeStyle(st)} ring-2 ring-offset-1 ring-[#D4839E]`
+                          : 'bg-white/80 text-[#7A5966] border-[#E6CBD5] hover:bg-white'
+                      }`}
+                    >
+                      {st}
                     </button>
                   );
                 })}
               </div>
-            )}
-
-            {/* Budget Slider */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#8C5A6C]">
-                Max £:
-              </span>
-              <input
-                type="range"
-                min={section === 'home' ? 20 : 25}
-                max={budgetCap}
-                step={section === 'home' ? 20 : 5}
-                value={maxBudget}
-                onChange={(e) => setMaxBudget(Number(e.target.value))}
-                className="w-28 accent-[#C95D7E] cursor-pointer"
-              />
-              <span className="text-xs font-extrabold text-[#6B253E] min-w-[46px]">
-                {maxBudget >= budgetCap ? 'Any' : `≤ £${maxBudget}`}
-              </span>
             </div>
+          )}
 
-            {/* Min Romance Hearts */}
-            {(section === 'restaurants' || section === 'dates') && (
-              <div className="flex items-center gap-1">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#8C5A6C] mr-1">
-                  Romance:
-                </span>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => setMinRomance(minRomance === n ? 0 : n)}
-                    className={`rounded-full px-2 py-0.5 text-xs font-bold border transition cursor-pointer ${
-                      minRomance === n
-                        ? 'bg-[#FCE0EB] text-[#9E2952] border-[#E092AE]'
-                        : 'bg-white/90 text-[#8C5A6C] border-[#E6CBD5] hover:bg-white'
-                    }`}
-                  >
-                    {n}♡+
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Booking / Setting / EntryType / When quick select */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#8C5A6C]">
-                {section === 'restaurants'
-                  ? 'Booking:'
-                  : section === 'dates'
-                    ? 'Setting:'
-                    : section === 'winter'
-                      ? 'Type:'
-                      : 'When:'}
-              </span>
-              <select
-                value={selectedBookingOrSetting}
-                onChange={(e) => setSelectedBookingOrSetting(e.target.value)}
-                className="rounded-full bg-white border border-[#E4C7D2] px-3 py-1 text-xs font-bold text-[#5C3A47] focus:outline-none"
-              >
-                <option value="All">Any</option>
-                {(section === 'restaurants'
-                  ? ['Walk-in', 'Reserve', 'Booked', 'Not checked']
-                  : section === 'dates'
-                    ? ['Indoor', 'Outdoor', 'Either']
-                    : section === 'winter'
-                      ? ['Specific item', 'Physical store', 'Online store']
-                      : ['Before move-in', 'First week', 'First month', 'Later']
-                ).map((o) => (
-                  <option key={o} value={o}>
-                    {o}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Status filter chips */}
-            <div className="flex flex-wrap items-center gap-1">
-              {STATUS_CYCLE[section].map((st) => {
-                const active = selectedStatuses.includes(st);
-                return (
-                  <button
-                    key={st}
-                    onClick={() => toggleChip(selectedStatuses, st, setSelectedStatuses)}
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold border transition cursor-pointer ${
-                      active
-                        ? `${statusBadgeStyle(st)} ring-2 ring-offset-1 ring-[#D4839E]`
-                        : 'bg-white/80 text-[#7A5966] border-[#E6CBD5] hover:bg-white'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Results summary bar */}
-          <div className="flex items-center justify-between text-xs font-semibold text-[#8C5A6C] pt-1">
+          {/* Ultra-Compact Results Summary Line */}
+          <div className="flex items-center justify-between text-[11px] font-semibold text-[#8C5A6C] pt-0.5">
             <span>
-              Showing <strong className="text-[#6B253E]">{activeCount}</strong>{' '}
+              <strong className="text-[#6B253E]">{activeCount}</strong>{' '}
               {activeCount === 1 ? 'entry' : 'entries'}
               {section === 'restaurants' && filteredRestaurants.length > 0 && (
                 <>
@@ -1531,14 +1394,21 @@ export default function App() {
                   for two
                 </>
               )}
-              <span className="hidden sm:inline opacity-75"> · Tap any status pill to update!</span>
+              {section === 'winter' && (
+                <button
+                  onClick={() => setViewMode('guide')}
+                  className="ml-2 font-extrabold text-[#7A4D91] hover:underline cursor-pointer"
+                >
+                  · 📖 Open Coat Guide →
+                </button>
+              )}
             </span>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#9E3355] border border-[#E5B8C8] hover:bg-[#FFF5F8] transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#9E3355] border border-[#E5B8C8] hover:bg-[#FFF5F8] transition cursor-pointer"
               >
-                <X className="w-3 h-3" /> Reset filters
+                <X className="w-3 h-3" /> Reset
               </button>
             )}
           </div>
@@ -2349,8 +2219,6 @@ export default function App() {
               </tbody>
             </table>
           </div>
-        )}
-        </>
         )}
         </>
         )}

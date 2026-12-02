@@ -25,6 +25,7 @@ const ROUTE_STORAGE_KEY = 'kitty_bear_sat_route_v1';
 const CHECK_STORAGE_KEY = 'kitty_bear_coat_check_v1';
 
 interface Props {
+  winterCount: number;
   onOpenWinterMap: () => void;
   onSwitchToItems: () => void;
 }
@@ -337,7 +338,11 @@ const RETURN_POLICIES = [
   },
 ];
 
-export const WinterShoppingGuide: React.FC<Props> = ({ onOpenWinterMap, onSwitchToItems }) => {
+export const WinterShoppingGuide: React.FC<Props> = ({
+  winterCount,
+  onOpenWinterMap,
+  onSwitchToItems,
+}) => {
   const [tab, setTab] = useState<GuideTab>('route');
   const [doneSteps, setDoneSteps] = useState<string[]>(() => {
     try {
@@ -371,78 +376,63 @@ export const WinterShoppingGuide: React.FC<Props> = ({ onOpenWinterMap, onSwitch
   };
 
   const tabs: Array<{ id: GuideTab; label: string; icon: React.ReactNode }> = [
-    { id: 'route', label: 'Sat Route', icon: <Footprints className="w-3.5 h-3.5" /> },
-    { id: 'checklist', label: '30s Coat Check', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
-    { id: 'wind', label: 'Wind Photos (1–10)', icon: <Wind className="w-3.5 h-3.5" /> },
-    { id: 'coats', label: 'Top 8 Coats', icon: <Sparkles className="w-3.5 h-3.5" /> },
-    { id: 'merino', label: 'Merino & Layers', icon: <Shirt className="w-3.5 h-3.5" /> },
-    { id: 'returns', label: 'Returns', icon: <Undo2 className="w-3.5 h-3.5" /> },
+    { id: 'route', label: 'Sat Route', icon: <Footprints className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'checklist', label: '30s Check', icon: <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'wind', label: 'Wind Photos', icon: <Wind className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'coats', label: 'Top 8 Coats', icon: <Sparkles className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'merino', label: 'Merino & Layers', icon: <Shirt className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'returns', label: 'Returns', icon: <Undo2 className="w-3.5 h-3.5 shrink-0" /> },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* Compact Hero Profile Strip */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#F9F3FC] via-[#FFF9FC] to-[#F3EAF9] border border-[#E0CCE9] p-4 sm:p-5 shadow-xs space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#7A4D91]">
-              <BookOpen className="w-3.5 h-3.5" /> Kitty’s Interactive Coat &amp; Layering Playbook
-            </div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#59326B]">
-              London Winter Shopping Plan ♡
+    <div className="space-y-3">
+      {/* Sleek Compact Playbook Header */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#F9F3FC] via-[#FFF9FC] to-[#F3EAF9] border border-[#E0CCE9] p-3.5 sm:p-4 shadow-xs space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-[#59326B] leading-tight inline-flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4 text-[#7A4D91] shrink-0" />
+              <span>Kitty’s Coat &amp; Layering Guide ♡</span>
             </h2>
-            <p className="text-xs sm:text-sm text-[#6C527A] max-w-2xl">
-              Target: <strong>Long, light-coloured 80–90% real-down parka</strong> (windproof,
-              drizzle-ready, deep cosy hood) + thin zero-bulk merino &amp; cashmere layers.
+            <p className="text-[11px] sm:text-xs text-[#6C527A] mt-0.5">
+              Size <strong>S</strong> (UK 8–10) · Shoes <strong>6</strong> (check UK vs US 6) · Arriving <strong>Fri 4 Dec</strong> · Target: Long light 80–90% down parka
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               onClick={onOpenWinterMap}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#9669A8] hover:bg-[#7E5290] text-white px-3.5 py-2 text-xs font-bold shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-[#7A4D91] hover:bg-[#653B7A] text-white px-3 py-1.5 text-xs font-bold shadow-xs transition cursor-pointer"
             >
-              <MapIcon className="w-3.5 h-3.5" /> Open Stores on Map
+              <MapIcon className="w-3.5 h-3.5" /> Stores on Map
+            </button>
+            <button
+              onClick={onSwitchToItems}
+              className="inline-flex items-center gap-1 rounded-full bg-white hover:bg-[#FAF5FC] border border-[#D8C2E4] px-3 py-1.5 text-xs font-bold text-[#6B3E80] transition cursor-pointer"
+            >
+              Shortlist ({winterCount}) →
             </button>
             <a
               href={DOC_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-white border border-[#DECBE7] px-3 py-2 text-xs font-bold text-[#6E4580] hover:bg-[#FAF5FC] transition"
+              className="inline-flex items-center gap-1 rounded-full bg-white/80 hover:bg-white border border-[#E2D0EC] px-2.5 py-1.5 text-xs font-bold text-[#7A548C] transition"
+              title="Open original Google Doc"
             >
-              Google Doc <ExternalLink className="w-3 h-3" />
+              Doc <ExternalLink className="w-3 h-3" />
             </a>
           </div>
         </div>
 
-        {/* Kitty Quick Reference Pills */}
-        <div className="flex flex-wrap gap-2 text-xs font-bold">
-          <span className="rounded-full bg-white border border-[#E3D1EC] text-[#5E3870] px-3 py-1">
-            👗 Size: <strong>S</strong> (UK 8–10 · UK 8 slim fit)
-          </span>
-          <span className="rounded-full bg-white border border-[#E3D1EC] text-[#5E3870] px-3 py-1">
-            👟 Shoes: <strong>6</strong> (check UK 6 vs US 6/UK 4!)
-          </span>
-          <span className="rounded-full bg-[#FDE8F0] border border-[#F3C8D8] text-[#9E2D56] px-3 py-1">
-            ✈️ Arriving: <strong>Fri 4 Dec evening</strong> → Shopping <strong>Sat 5 Dec</strong>
-          </span>
-          <button
-            onClick={onSwitchToItems}
-            className="rounded-full bg-white/80 hover:bg-white border border-[#DECBE7] text-[#784E8C] px-3 py-1 transition cursor-pointer"
-          >
-            🛍️ Back to 27 Shortlist Cards →
-          </button>
-        </div>
-
-        {/* Sub-tab Jump Bar */}
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E8D8F0]">
+        {/* Single-Row Horizontal Sub-Tab Bar (Zero Multi-Row Wrapping on Mobile!) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[#E8D8F0]">
           {tabs.map((t) => {
             const active = tab === t.id;
             return (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
                   active
                     ? 'bg-[#7A4D91] text-white border-transparent shadow-xs'
                     : 'bg-white text-[#644275] border-[#DFCCE8] hover:bg-[#FAF4FC]'

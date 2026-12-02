@@ -329,23 +329,23 @@ export const QuestNavigator: React.FC = () => {
   }, [userPos, activeSideQuest, currentStop]);
 
   return (
-    <div className="space-y-4">
-      {/* Top Quest Selector & Live GPS Bar */}
+    <div className="space-y-3">
+      {/* Compact Single-Strip Quest Selector & Progress Bar */}
       <div
-        className="rounded-3xl border p-4 sm:p-5 shadow-xs space-y-3"
+        className="rounded-2xl border px-3.5 py-2.5 shadow-2xs space-y-2"
         style={{ backgroundColor: quest.softBg, borderColor: quest.border }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             {DAY_QUESTS.map((q) => {
               const active = q.id === quest.id;
               return (
                 <button
                   key={q.id}
                   onClick={() => switchQuest(q.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-extrabold border transition cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold border transition cursor-pointer ${
                     active
-                      ? 'text-white border-transparent shadow-sm'
+                      ? 'text-white border-transparent shadow-2xs'
                       : 'bg-white text-[#5C3A47] border-[#E4CAD4] hover:bg-[#FFF9FB]'
                   }`}
                   style={active ? { backgroundColor: q.accent } : undefined}
@@ -357,10 +357,10 @@ export const QuestNavigator: React.FC = () => {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => setGpsEnabled((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold border transition cursor-pointer ${
                 gpsEnabled
                   ? 'bg-[#2563EB] text-white border-transparent shadow-xs'
                   : 'bg-white text-[#5C3A47] border-[#E2C6D2] hover:bg-[#FFF8FA]'
@@ -368,30 +368,21 @@ export const QuestNavigator: React.FC = () => {
               title="Show your live GPS dot & distance to the next stop"
             >
               <LocateFixed className="w-3.5 h-3.5" />
-              {gpsEnabled ? 'Live GPS On' : 'Use Live GPS'}
+              <span className="hidden sm:inline">{gpsEnabled ? 'GPS On' : 'GPS'}</span>
             </button>
             <button
               onClick={handleResetQuest}
-              className="inline-flex items-center gap-1 rounded-full bg-white/85 hover:bg-white border border-[#E2C6D2] px-3 py-1.5 text-xs font-bold text-[#7C4B5E] transition cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-white/90 hover:bg-white border border-[#E2C6D2] p-1.5 sm:px-2.5 text-[11px] font-bold text-[#7C4B5E] transition cursor-pointer"
               title="Restart this day's quest from Stop 1"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Reset
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
         </div>
 
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#4F253A]">
-              {quest.emoji} {quest.title}
-            </h2>
-            <span className="text-xs font-extrabold text-[#6E445A]">
-              {completedInQuest} / {quest.stops.length} stops done
-            </span>
-          </div>
-          <p className="text-xs text-[#6E4D5D]">{quest.subtitle}</p>
-          {/* Progress bar */}
-          <div className="h-2 w-full rounded-full bg-white/80 overflow-hidden border border-black/5">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 h-1.5 rounded-full bg-white/80 overflow-hidden border border-black/5">
             <div
               className="h-full rounded-full transition-all duration-300"
               style={{
@@ -400,10 +391,11 @@ export const QuestNavigator: React.FC = () => {
               }}
             />
           </div>
-          {gpsError && (
-            <p className="text-[11px] font-bold text-[#A6344E]">GPS note: {gpsError}</p>
-          )}
+          <span className="text-[11px] font-extrabold text-[#6E445A] whitespace-nowrap">
+            {completedInQuest}/{quest.stops.length} done
+          </span>
         </div>
+        {gpsError && <p className="text-[11px] font-bold text-[#A6344E]">GPS: {gpsError}</p>}
       </div>
 
       {/* Main Split: Active Mission Card + Mini Interactive Route Map */}
@@ -472,67 +464,61 @@ export const QuestNavigator: React.FC = () => {
             </div>
           ) : (
             /* ACTIVE MAIN QUEST STOP CARD */
-            <div className="rounded-3xl bg-white border-2 border-[#DFAAC0] p-5 sm:p-6 shadow-md space-y-4">
+            <div className="rounded-3xl bg-white border-2 border-[#DFAAC0] p-4 sm:p-5 shadow-md space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white"
                     style={{ backgroundColor: quest.accent }}
                   >
-                    <Flag className="w-3.5 h-3.5" />
+                    <Flag className="w-3 h-3" />
                     {questComplete
                       ? 'Quest Complete ♡'
-                      : `Now Going To · Stop ${clampedIdx + 1} of ${quest.stops.length}`}
+                      : `Stop ${clampedIdx + 1} of ${quest.stops.length}`}
                   </span>
                   {currentStop.optional && (
-                    <span className="rounded-full bg-[#FFF4E5] text-[#9A5B14] border border-[#F2D5A7] px-2.5 py-0.5 text-[11px] font-bold">
+                    <span className="rounded-full bg-[#FFF4E5] text-[#9A5B14] border border-[#F2D5A7] px-2 py-0.5 text-[10px] font-bold">
                       Optional
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                   {liveDistance !== null && (
-                    <span className="rounded-full bg-[#E6F0FF] text-[#1D4ED8] px-2.5 py-1">
+                    <span className="rounded-full bg-[#E6F0FF] text-[#1D4ED8] px-2.5 py-0.5">
                       📍 {formatDist(liveDistance)}
                     </span>
                   )}
-                  <span className="rounded-full bg-[#FAF2F6] text-[#7D4B5E] px-2.5 py-1">
+                  <span className="rounded-full bg-[#FAF2F6] text-[#7D4B5E] px-2.5 py-0.5">
                     ⏱ {currentStop.estTime}
                   </span>
                 </div>
               </div>
 
               <div>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#5A2135] leading-tight">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#5A2135] leading-tight">
                   {currentStop.title}
                 </h3>
-                <p className="text-sm font-semibold text-[#8A5468] mt-1">{currentStop.subtitle}</p>
+                <p className="text-xs sm:text-sm font-semibold text-[#8A5468] mt-0.5">{currentStop.subtitle}</p>
               </div>
 
               {/* Exact Transit / Exit / Floor Navigation Box */}
-              <div className="rounded-2xl bg-[#FDF4F8] border border-[#F0CEDC] p-4 space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#9E3355]">
+              <div className="rounded-2xl bg-[#FDF4F8] border border-[#F0CEDC] p-3 sm:p-3.5 space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#9E3355]">
                   {currentStop.mode === 'transit' ? (
-                    <Train className="w-4 h-4" />
+                    <Train className="w-3.5 h-3.5" />
                   ) : (
-                    <Footprints className="w-4 h-4" />
+                    <Footprints className="w-3.5 h-3.5" />
                   )}
                   <span>{currentStop.transitBadge}</span>
                 </div>
-                <p className="text-sm text-[#4A2535] leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-[#4A2535] leading-relaxed font-medium">
                   {currentStop.navInstruction}
                 </p>
               </div>
 
-              {/* Mission Tip */}
-              <div className="rounded-2xl bg-[#FAF8FC] border border-[#E8DDF0] p-3.5 text-xs sm:text-sm text-[#583C66] leading-relaxed">
-                <strong className="text-[#7A4D91]">✨ Mission Tip: </strong>
-                {currentStop.missionTip}
-              </div>
-
-              {/* 1-Tap Navigation + Progress Controls */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              {/* 1-Tap Navigation + Progress Controls (PROMOTED ABOVE TIP SO ALWAYS ABOVE MOBILE FOLD!) */}
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={buildGoogleMapsDirUrl(
                     currentStop.mapsQuery,
@@ -542,21 +528,27 @@ export const QuestNavigator: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 min-w-[210px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C95D7E] hover:bg-[#B14A6A] text-white px-5 py-3.5 text-sm font-extrabold shadow-sm transition"
+                  className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#C95D7E] hover:bg-[#B14A6A] text-white px-4 py-3 text-xs sm:text-sm font-extrabold shadow-sm transition"
                 >
-                  <Navigation className="w-4 h-4" />
-                  Open Live {currentStop.mode === 'transit' ? 'Tube / Bus' : 'Walking'} Directions
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <Navigation className="w-4 h-4 shrink-0" />
+                  Open {currentStop.mode === 'transit' ? 'Tube / Bus' : 'Walking'} Maps
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
 
                 <button
                   onClick={handleCompleteCurrent}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#2F855A] hover:bg-[#256D49] text-white px-5 py-3.5 text-sm font-extrabold shadow-sm transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 rounded-2xl bg-[#2F855A] hover:bg-[#256D49] text-white px-4 py-3 text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  {nextStop ? 'Done · Next Stop' : 'Finish Quest!'}
-                  {nextStop && <ChevronRight className="w-4 h-4" />}
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  {nextStop ? 'Done · Next' : 'Finish!'}
+                  {nextStop && <ChevronRight className="w-4 h-4 shrink-0" />}
                 </button>
+              </div>
+
+              {/* Mission Tip */}
+              <div className="rounded-2xl bg-[#FAF8FC] border border-[#E8DDF0] p-3 text-xs text-[#583C66] leading-relaxed">
+                <strong className="text-[#7A4D91]">✨ Mission Tip: </strong>
+                {currentStop.missionTip}
               </div>
 
               {/* Secondary Step Controls + Up Next Preview */}

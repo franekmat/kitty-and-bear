@@ -93,3 +93,12 @@
 .kb-pin-pulse {
   animation: kbPinPulse 1.8s ease-out infinite;
 }
+
+/* Clean horizontal pill strips on mobile without visible scrollbar clutter */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
