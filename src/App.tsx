@@ -292,18 +292,24 @@ export default function App() {
     setMinRomance(0);
   };
 
-  // Dynamic category chip lists per tab
+  // Dynamic category chip lists per tab — sorted by popularity (most items first, then A–Z)
   const categoryOptions = useMemo(() => {
-    if (section === 'restaurants') {
-      return Array.from(new Set(data.restaurants.map((r) => r.cuisine).filter(Boolean))).sort();
+    const raw =
+      section === 'restaurants'
+        ? data.restaurants.map((r) => r.cuisine)
+        : section === 'dates'
+          ? data.dates.map((d) => d.kind)
+          : section === 'winter'
+            ? data.winter.map((w) => w.item)
+            : data.home.map((h) => h.room);
+    const counts = new Map<string, number>();
+    for (const v of raw) {
+      if (!v) continue;
+      counts.set(v, (counts.get(v) || 0) + 1);
     }
-    if (section === 'dates') {
-      return Array.from(new Set(data.dates.map((d) => d.kind).filter(Boolean))).sort();
-    }
-    if (section === 'winter') {
-      return Array.from(new Set(data.winter.map((w) => w.item).filter(Boolean))).sort();
-    }
-    return Array.from(new Set(data.home.map((h) => h.room).filter(Boolean))).sort();
+    return Array.from(counts.keys()).sort(
+      (a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b)
+    );
   }, [section, data]);
 
   const budgetCap = section === 'home' ? 1200 : section === 'winter' ? 500 : 250;
@@ -1065,7 +1071,7 @@ export default function App() {
       {/* Main Content */}
       <main className="max-w-[1440px] mx-auto px-3 sm:px-6 mt-3 space-y-3 transition-all">
         {isQuest ? (
-          <QuestNavigator />
+          <QuestNavigator data={data} />
         ) : isMap ? (
           <LondonMapView
             key={mapFocusSection || 'all'}
