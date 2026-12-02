@@ -31,7 +31,7 @@ export interface QuestStop {
 }
 
 export interface DayQuest {
-  id: 'friday' | 'saturday' | 'sunday';
+  id: 'friday-westend' | 'friday' | 'saturday' | 'sunday';
   shortLabel: string;
   emoji: string;
   title: string;
@@ -146,32 +146,46 @@ export const DAY_QUESTS: DayQuest[] = [
       },
       {
         id: 'sat-5',
-        title: 'Selfridges (3F Outerwear) → John Lewis Flagship',
+        title: 'Selfridges (2F Shoes & 3F Coats) → John Lewis',
         subtitle: '400 Oxford St → 300 Oxford St (5 min straight east)',
         area: 'Oxford Street',
         mode: 'walking',
         transitBadge: '🚶 2m from Davies St exit → 5m east',
         navInstruction:
-          'Walk EAST along Oxford Street: Selfridges (400 Oxford St — head straight up to 3F Women’s Outerwear) → exit east & walk 5 mins straight down Oxford St to John Lewis Flagship (300 Oxford St).',
+          'Walk EAST along Oxford Street: Selfridges (400 Oxford St — 2F Shoe Galleries for chic boots + 3F Women’s Outerwear for coats!) → walk 5 mins straight east to John Lewis Flagship (300 Oxford St: coats + Vagabond / Whistles / Mint Velvet boots!).',
         missionTip:
-          'Use Selfridges 3F as your dream-silhouette fit benchmark (Mackage, Canada Goose, Varley), then compare multi-brand real-down coats at John Lewis (free 30-day returns right at Westfield Stratford!).',
-        estTime: '~35 mins',
+          'Selfridges 2F is the world’s largest shoe gallery — amazing to test sleek ankle vs knee-high leather boot silhouettes (try boots wearing warm socks!). John Lewis stocks super-comfy Swedish Vagabond leather boots (Cosmo 2.0 / Blanca / Marja).',
+        estTime: '~45 mins',
         lat: 51.5144,
         lng: -0.1528,
         mapsQuery: 'Selfridges 400 Oxford Street London',
+        sideQuests: [
+          {
+            id: 'sq-bobbies',
+            name: 'Bobbies Paris (Chic Handmade Leather Boots)',
+            kind: 'shop',
+            badge: '🥾 6 min north · Marylebone',
+            walkNote: '102 Marylebone High St (behind Selfridges)',
+            priceHint: '£180–£280',
+            tip: 'Parisian chic leather ankle & knee-high boots with super-flattering low heels — worth a quick detour if she loves French style!',
+            lat: 51.5204,
+            lng: -0.1520,
+            mapsQuery: 'Bobbies 102 Marylebone High Street London',
+          },
+        ],
       },
       {
         id: 'sat-6',
-        title: 'Regent Street Flagship Strip (Walk South)',
-        subtitle: '& Other Stories → ARKET → COS → Lululemon → Massimo Dutti',
+        title: 'Regent St: Coats + Chic Leather Boots Strip',
+        subtitle: '& Other Stories → ARKET → COS → Kurt Geiger → Lululemon → Massimo Dutti → Russell & Bromley',
         area: 'Regent Street',
         mode: 'walking',
         transitBadge: '🚶 4m east to Oxford Circus → turn RIGHT',
         navInstruction:
-          'From John Lewis (300 Oxford St), walk 4 mins east to Oxford Circus, then turn RIGHT (south) down Regent Street in exact order: & Other Stories (256) → ARKET (224) → COS (222, next door!) → Lululemon Flagship (179–191) → Massimo Dutti (156).',
+          'From John Lewis (300 Oxford St), walk 4 mins east to Oxford Circus, then turn RIGHT (south) down Regent Street in exact order: & Other Stories (256 · coats & sleek boots!) → ARKET (224) → COS (222) → Kurt Geiger Flagship (198 · dressy boots!) → Lululemon (179–191) → Massimo Dutti (156 · chic Spanish leather boots & cream coats!) → Russell & Bromley (126–128 · classic luxury leather boots!).',
         missionTip:
-          'Top picks here: ARKET Long/Waisted Re:Down® in Cream/Off-White (£220–£260), Lululemon Wunder Puff Long in Bone (£348 — super flattering on petite Size S!), and Massimo Dutti tailored cream down. Take 2 photos of every contender!',
-        estTime: '~50 mins',
+          'CHIC BOOT TIP: & Other Stories & Massimo Dutti are #1 for sleek, stylish leather boots that look amazing with a long cream coat! Pick rubber/subtle-lug soles (never slippery smooth leather soles) & grab £6 waterproof spray.',
+        estTime: '~60 mins',
         lat: 51.5137,
         lng: -0.1411,
         mapsQuery: 'ARKET 224 Regent Street London',
@@ -268,15 +282,15 @@ export const DAY_QUESTS: DayQuest[] = [
       },
       {
         id: 'sat-8',
-        title: 'Long Acre (ARKET & TK Maxx) → Ellis Brigham',
-        subtitle: '27 Long Acre & 15 Long Acre → 3m south → 10 Southampton St',
+        title: 'Long Acre (ARKET, TK Maxx & Russell & Bromley) → Ellis Brigham',
+        subtitle: '27 Long Acre · 15 Long Acre · 107 Long Acre (Boots!) → 10 Southampton St',
         area: 'Covent Garden Piazza',
         mode: 'walking',
         transitBadge: '🚶 2 min south → 3 min across Piazza',
         navInstruction:
-          'Walk 2 mins south down Neal St to Long Acre: ARKET Covent Garden (27–29 Long Acre) & TK Maxx (15–17 Long Acre, right across the street) → walk 3 mins south across Covent Garden Piazza to Ellis Brigham (10–12 Southampton St).',
+          'Walk 2 mins south down Neal St to Long Acre: ARKET (27–29 Long Acre), TK Maxx (15–17 Long Acre) & Russell & Bromley Boot Flagship (107 Long Acre, opposite Covent Garden Tube!) → walk 3 mins south across Covent Garden Piazza to Ellis Brigham (10–12 Southampton St).',
         missionTip:
-          'Ellis Brigham stocks French down specialist Pyrenex (super chic light-coloured high-loft parkas!) plus Patagonia, Rab & winter boots. Now sit down for coffee & compare all your coat photos side-by-side before walking 2–4 mins back to buy the winner!',
+          'Ellis Brigham stocks French down specialist Pyrenex plus Patagonia & Rab; Russell & Bromley (107 Long Acre) has gorgeous sleek everyday leather boots. Now sit down for coffee & compare all your photos before buying the winners!',
         estTime: '~40 mins',
         lat: 51.5112,
         lng: -0.1222,
@@ -473,8 +487,149 @@ export const DAY_QUESTS: DayQuest[] = [
   },
 
   {
+    id: 'friday-westend',
+    shortLabel: 'Fri · Central',
+    emoji: '✨',
+    title: 'Friday Night: West End Christmas Lights + Arcade + Dinner',
+    subtitle: '14 min Elizabeth Line to Regent St Angels → Carnaby St → NQ64 Soho Arcade (£14 for two!) → Warm Dinner → Direct Home',
+    accent: '#B84A6F',
+    softBg: '#FDF1F5',
+    border: '#ECC5D4',
+    stops: [
+      {
+        id: 'friw-1',
+        title: 'Elizabeth Line → Bond Street (Hanover Square Exit!)',
+        subtitle: 'Stratford → Bond St (14 min) straight onto Regent St Christmas Lights',
+        area: 'Stratford → West End',
+        mode: 'transit',
+        transitBadge: '🚆 Elizabeth Line Westbound · 14m',
+        navInstruction:
+          'Walk 3 mins to Stratford Station → purple Elizabeth Line westbound (5 stops, 14 mins) to Bond Street. This time take the HANOVER SQUARE (Eastern) EXIT — it pops out 2 minutes from Regent Street!',
+        missionTip:
+          'Magical first-night London arrival moment! Crisp winter air + bright giant golden angels overhead instantly beats jetlag.',
+        estTime: '~18 mins',
+        lat: 51.5138,
+        lng: -0.1445,
+        mapsQuery: 'Bond Street Station Hanover Square Exit London',
+      },
+      {
+        id: 'friw-2',
+        title: 'Regent Street Angels → Carnaby Street Christmas Lights',
+        subtitle: 'Free, magical 20-min festive light walk right into Soho!',
+        area: 'Regent St & Carnaby St',
+        mode: 'walking',
+        transitBadge: '🚶 20 min bright-lights stroll · £0',
+        navInstruction:
+          'Walk east 2 mins onto Regent Street → stroll south under the glowing Regent Street Angels → turn left into Carnaby Street for the festive lights & cosy pedestrian alleys!',
+        missionTip:
+          '100% free, gorgeous first-night photos together, and walking in cool air keeps her wide awake effortlessly.',
+        estTime: '~25 mins',
+        lat: 51.5133,
+        lng: -0.1389,
+        mapsQuery: 'Carnaby Street Soho London',
+      },
+      {
+        id: 'friw-3',
+        title: 'NQ64 Soho Retro Arcade Bar (Best Value Active Fun!)',
+        subtitle: '53–54 Berwick St · ~£13–£14 TOTAL for 25 shared arcade tokens!',
+        area: 'Soho (3 min from Carnaby St)',
+        mode: 'walking',
+        transitBadge: '🕹️ 3 min walk · ~£13–£14 total for two!',
+        navInstruction:
+          'Walk 3 mins east from Carnaby Street across Broadwick St to 53–54 Berwick Street (NQ64 Soho — neon retro arcade bar!).',
+        missionTip:
+          'Grab 1 bundle of 25 tokens (~£13–£14 total!) to split between both of you — Mario Kart, Street Fighter, Guitar Hero, Pac-Man & Pinball! Super lively, impossible to fall asleep, and half the price of bowling or ice skating.',
+        estTime: '~45–60 mins',
+        lat: 51.5150,
+        lng: -0.1355,
+        mapsQuery: 'NQ64 Soho 53 Berwick Street London',
+        sideQuests: [
+          {
+            id: 'sq-somerset',
+            name: 'Somerset House Ice Skating (Magical Friday Lates)',
+            kind: 'fun',
+            badge: '⛸️ 12m walk · £28.50 pp',
+            walkNote: 'Strand (iconic courtyard rink + mulled wine)',
+            priceHint: '£28.50 pp (+£1.50 fee)',
+            tip: 'Pricier, but one of London’s most romantic December bucket-list nights if she’s up for skating!',
+            lat: 51.5111,
+            lng: -0.1171,
+            mapsQuery: 'Somerset House Strand London',
+          },
+          {
+            id: 'sq-covent-tree',
+            name: 'Covent Garden Giant Christmas Tree & Lights',
+            kind: 'shop',
+            badge: '🎄 8m walk · £0',
+            walkNote: 'Covent Garden Piazza',
+            priceHint: 'Free',
+            tip: 'Walk 8 mins east through Chinatown to see London’s giant Christmas tree & fairy-lit market piazza!',
+            lat: 51.5118,
+            lng: -0.1228,
+            mapsQuery: 'Covent Garden Piazza London',
+          },
+        ],
+      },
+      {
+        id: 'friw-4',
+        title: 'Warm Soho / Chinatown Dinner → Elizabeth Line Home (12m!)',
+        subtitle: 'C&R Cafe · Singapulah · Arang · Joy King Lau → Tottenham Court Rd',
+        area: 'Soho / Chinatown → Stratford',
+        mode: 'walking',
+        transitBadge: '🍜 4m walk → 12m Elizabeth Line Home',
+        navInstruction:
+          'Walk 4 mins south from NQ64 to your choice of warm comfort dinner in Soho/Chinatown! When ready for bed, walk 5–6 mins north to Tottenham Court Road Station → Elizabeth Line EASTBOUND (4 stops, 12 mins!) straight back to Stratford!',
+        missionTip:
+          'Best warm jetlag comfort: C&R Cafe (walk-in Malaysian laksa/chicken rice), Singapulah (Shaftesbury Ave), Arang (Korean hotpot, Golden Sq), or Joy King Lau (Chinatown dim sum).',
+        estTime: '~60 mins + 15m home',
+        lat: 51.5119,
+        lng: -0.1322,
+        mapsQuery: 'C&R Cafe Restaurant 4 Rupert Court Chinatown London',
+        sideQuests: [
+          {
+            id: 'sq-fri-singapulah',
+            name: 'Singapulah (Malaysian / Singaporean)',
+            kind: 'food',
+            badge: '🇲🇾 4m from NQ64',
+            walkNote: '53 Shaftesbury Ave',
+            priceHint: '~£65 for two',
+            tip: 'Cosy Malaysian/Singaporean comfort dishes right on Shaftesbury Ave.',
+            lat: 51.5122,
+            lng: -0.1319,
+            mapsQuery: 'Singapulah 53 Shaftesbury Avenue London',
+          },
+          {
+            id: 'sq-fri-arang',
+            name: 'Arang (Sizzling Korean Stews & BBQ)',
+            kind: 'food',
+            badge: '🇰🇷 4m from NQ64',
+            walkNote: '9 Golden Square, Soho',
+            priceHint: '~£65 for two',
+            tip: 'Super warming Korean stews & BBQ right in Golden Square.',
+            lat: 51.5117,
+            lng: -0.1373,
+            mapsQuery: 'Arang 9 Golden Square London',
+          },
+          {
+            id: 'sq-fri-tcr',
+            name: 'Tottenham Court Rd Station (Elizabeth Line Home!)',
+            kind: 'fun',
+            badge: '🚆 12m direct to Stratford',
+            walkNote: '5–6 min walk north from Chinatown/Soho',
+            priceHint: 'Tube fare',
+            tip: 'Take Elizabeth Line EASTBOUND (towards Shenfield / Abbey Wood) — 4 stops straight to Stratford!',
+            lat: 51.5165,
+            lng: -0.1310,
+            mapsQuery: 'Tottenham Court Road Elizabeth Line Station London',
+          },
+        ],
+      },
+    ],
+  },
+
+  {
     id: 'friday',
-    shortLabel: 'Fri · Jetlag',
+    shortLabel: 'Fri · Stratford',
     emoji: '⚡',
     title: 'Friday Night Jetlag-Buster (7 PM → 10 PM)',
     subtitle: 'Stay 3–5 mins from home in Stratford — bright lights, active fun & hot food so Kitty hits 10 PM smoothly!',
