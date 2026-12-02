@@ -208,6 +208,7 @@ function createHomePinIcon(): L.DivIcon {
 
 interface Props {
   data: AppData;
+  focusSection?: SectionKey | null;
   onEditItem: (section: SectionKey, item: EditableItem) => void;
   onCycleStatus: (section: SectionKey, id: string, currentStatus: string) => void;
   onAddNew: (section: SectionKey) => void;
@@ -215,6 +216,7 @@ interface Props {
 
 export const LondonMapView: React.FC<Props> = ({
   data,
+  focusSection,
   onEditItem,
   onCycleStatus,
   onAddNew,
@@ -223,12 +225,21 @@ export const LondonMapView: React.FC<Props> = ({
   const [geocodingCount, setGeocodingCount] = useState(0);
 
   // Filters
-  const [activeSections, setActiveSections] = useState<Record<SectionKey, boolean>>({
-    restaurants: true,
-    dates: true,
-    winter: true,
-    home: true,
-  });
+  const [activeSections, setActiveSections] = useState<Record<SectionKey, boolean>>(() =>
+    focusSection
+      ? {
+          restaurants: focusSection === 'restaurants',
+          dates: focusSection === 'dates',
+          winter: focusSection === 'winter',
+          home: focusSection === 'home',
+        }
+      : {
+          restaurants: true,
+          dates: true,
+          winter: true,
+          home: true,
+        }
+  );
   const [showHomePin, setShowHomePin] = useState(true);
   const [showRadiusRings, setShowRadiusRings] = useState(false);
   const [includeDayTrips, setIncludeDayTrips] = useState(true);

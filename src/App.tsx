@@ -21,6 +21,7 @@ import {
   X,
   Check,
   Pencil,
+  BookOpen,
 } from 'lucide-react';
 import type {
   AppData,
@@ -52,6 +53,7 @@ import { aiFillEmptyFields } from './utils/aiFill';
 import { SyncModal } from './components/SyncModal';
 import { SurpriseModal } from './components/SurpriseModal';
 import { LondonMapView } from './components/LondonMapView';
+import { WinterShoppingGuide } from './components/WinterShoppingGuide';
 
 type SortField = 'budget' | 'romance' | 'rating' | 'travel' | 'name' | 'priority' | 'status';
 
@@ -200,6 +202,8 @@ export default function App() {
   const [syncCfg, setSyncCfg] = useState<SyncConfig>(() => loadSyncConfig());
   const [section, setSection] = useState<SectionKey>('restaurants');
   const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map'>('cards');
+  const [winterMode, setWinterMode] = useState<'items' | 'guide'>('items');
+  const [mapFocusSection, setMapFocusSection] = useState<SectionKey | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncState, setSyncState] = useState<'idle' | 'ok' | 'error'>('idle');
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -870,7 +874,10 @@ export default function App() {
                   <span>Sheet</span>
                 </button>
                 <button
-                  onClick={() => setViewMode('map')}
+                  onClick={() => {
+                    setMapFocusSection(null);
+                    setViewMode('map');
+                  }}
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
                     isMap ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
                   }`}
@@ -879,6 +886,17 @@ export default function App() {
                   <span>London Map</span>
                 </button>
               </div>
+              <button
+                onClick={() => {
+                  setSection('winter');
+                  setWinterMode('guide');
+                  setViewMode('cards');
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-[#F6F0FA] border border-[#DAC2E6] px-3 py-1.5 text-xs font-bold text-[#6B3E80] hover:bg-[#EDE0F5] transition cursor-pointer"
+                title="Open Kitty's interactive Coat Guide & Saturday Shopping Plan"
+              >
+                <BookOpen className="w-3.5 h-3.5" /> Coat Plan
+              </button>
               <button
                 onClick={() => setShowAdd(true)}
                 className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition cursor-pointer"
@@ -992,13 +1010,29 @@ export default function App() {
                     <span>Sheet</span>
                   </button>
                   <button
-                    onClick={() => setViewMode('map')}
+                    onClick={() => {
+                      setMapFocusSection(null);
+                      setViewMode('map');
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
                   >
                     <MapIcon className="w-4 h-4" />
                     <span>London Map</span>
                   </button>
                 </div>
+
+                <button
+                  onClick={() => {
+                    setSection('winter');
+                    setWinterMode('guide');
+                    setViewMode('cards');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F0FA] border border-[#D8BFE6] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#6B3E80] hover:bg-[#ECE0F4] transition cursor-pointer shadow-2xs"
+                  title="Open Kitty's interactive Coat Guide & Saturday Shopping Plan"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>Coat Plan</span>
+                </button>
 
                 <button
                   onClick={() => setShowSync(true)}
@@ -1115,7 +1149,9 @@ export default function App() {
       <main className={`${isSlimHeader ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 mt-4 space-y-4 transition-all`}>
         {isMap ? (
           <LondonMapView
+            key={mapFocusSection || 'all'}
             data={data}
+            focusSection={mapFocusSection}
             onEditItem={(sec, item) => {
               setEditingSection(sec);
               setEditingItem(item);
@@ -1129,6 +1165,62 @@ export default function App() {
               setSection(sec);
               setShowAdd(true);
             }}
+          />
+        ) : (
+        <>
+        {/* Winter Wardrobe Mode Switcher: Interactive Shopping Plan & Coat Guide vs Store/Item Shortlist */}
+        {section === 'winter' && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-[#F6F0FA] border border-[#E0CCE9] px-3.5 py-2.5 shadow-2xs">
+            <div className="inline-flex flex-wrap items-center gap-1.5">
+              <button
+                onClick={() => setWinterMode('guide')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                  winterMode === 'guide'
+                    ? 'bg-[#7A4D91] text-white shadow-xs'
+                    : 'bg-white text-[#6B3E80] border border-[#DECBE7] hover:bg-[#FAF5FC]'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Coat Guide &amp; Sat Plan</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                    winterMode === 'guide' ? 'bg-white/20 text-white' : 'bg-[#F4ECFA] text-[#7A4D91]'
+                  }`}
+                >
+                  5 Photos · Checklist
+                </span>
+              </button>
+              <button
+                onClick={() => setWinterMode('items')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                  winterMode === 'items'
+                    ? 'bg-[#7A4D91] text-white shadow-xs'
+                    : 'bg-white text-[#6B3E80] border border-[#DECBE7] hover:bg-[#FAF5FC]'
+                }`}
+              >
+                <Snowflake className="w-3.5 h-3.5" />
+                <span>Stores &amp; Shortlist ({data.winter.length})</span>
+              </button>
+            </div>
+            <button
+              onClick={() => {
+                setMapFocusSection('winter');
+                setViewMode('map');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-[#FAF4FC] border border-[#DECBE7] px-3 py-1.5 text-xs font-bold text-[#6B3E80] transition cursor-pointer"
+            >
+              <MapIcon className="w-3.5 h-3.5" /> View Coat Stores on Map
+            </button>
+          </div>
+        )}
+
+        {section === 'winter' && winterMode === 'guide' ? (
+          <WinterShoppingGuide
+            onOpenWinterMap={() => {
+              setMapFocusSection('winter');
+              setViewMode('map');
+            }}
+            onSwitchToItems={() => setWinterMode('items')}
           />
         ) : (
         <>
@@ -2232,6 +2324,8 @@ export default function App() {
               </tbody>
             </table>
           </div>
+        )}
+        </>
         )}
         </>
         )}
