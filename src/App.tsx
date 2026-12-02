@@ -22,6 +22,7 @@ import {
   Check,
   Pencil,
   BookOpen,
+  Compass,
 } from 'lucide-react';
 import type {
   AppData,
@@ -54,6 +55,7 @@ import { SyncModal } from './components/SyncModal';
 import { SurpriseModal } from './components/SurpriseModal';
 import { LondonMapView } from './components/LondonMapView';
 import { WinterShoppingGuide } from './components/WinterShoppingGuide';
+import { QuestNavigator } from './components/QuestNavigator';
 
 type SortField = 'budget' | 'romance' | 'rating' | 'travel' | 'name' | 'priority' | 'status';
 
@@ -201,7 +203,7 @@ export default function App() {
   const [data, setData] = useState<AppData>(() => loadLocalData());
   const [syncCfg, setSyncCfg] = useState<SyncConfig>(() => loadSyncConfig());
   const [section, setSection] = useState<SectionKey>('restaurants');
-  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map'>('cards');
+  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map' | 'quest'>('cards');
   const [winterMode, setWinterMode] = useState<'items' | 'guide'>('items');
   const [mapFocusSection, setMapFocusSection] = useState<SectionKey | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -807,7 +809,8 @@ export default function App() {
 
   const isCompact = viewMode === 'table';
   const isMap = viewMode === 'map';
-  const isSlimHeader = isCompact || isMap;
+  const isQuest = viewMode === 'quest';
+  const isSlimHeader = isCompact || isMap || isQuest;
 
   const romanceCellBg = (n: number) => {
     if (n >= 5) return 'bg-[#F8C8DA] text-[#8E1F47] font-extrabold';
@@ -845,7 +848,11 @@ export default function App() {
                   Kitty &amp; Bear <span className="text-[#D46A8A]">♡</span>
                 </h1>
                 <p className="font-editorial italic text-xs text-[#7E4D5E]">
-                  {isMap ? 'Interactive London map · Restaurants, dates & stores around Stratford' : theme.subtitle}
+                  {isQuest
+                    ? 'Step-by-step live navigator · Exits, 1-tap Google Maps & side quests'
+                    : isMap
+                      ? 'Interactive London map · Restaurants, dates & stores around Stratford'
+                      : theme.subtitle}
                 </p>
               </div>
             </div>
@@ -884,6 +891,15 @@ export default function App() {
                 >
                   <MapIcon className="w-3.5 h-3.5" />
                   <span>London Map</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('quest')}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition cursor-pointer ${
+                    isQuest ? 'bg-[#C95D7E] text-white shadow-2xs' : 'text-[#8C5366] hover:text-[#6B253E]'
+                  }`}
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Live Quest</span>
                 </button>
               </div>
               <button
@@ -1019,6 +1035,13 @@ export default function App() {
                     <MapIcon className="w-4 h-4" />
                     <span>London Map</span>
                   </button>
+                  <button
+                    onClick={() => setViewMode('quest')}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition cursor-pointer text-[#8C5366] hover:text-[#6B253E]"
+                  >
+                    <Compass className="w-4 h-4" />
+                    <span>Live Quest</span>
+                  </button>
                 </div>
 
                 <button
@@ -1101,8 +1124,8 @@ export default function App() {
         </div>
         )}
 
-        {/* 4 Section Tabs (hidden in unified London Map view) */}
-        {!isMap && (
+        {/* 4 Section Tabs (hidden in unified London Map & Live Quest views) */}
+        {!isMap && !isQuest && (
         <nav className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {(Object.keys(SECTION_THEMES) as SectionKey[]).map((key) => {
             const t = SECTION_THEMES[key];
@@ -1147,7 +1170,9 @@ export default function App() {
 
       {/* Main Content */}
       <main className={`${isSlimHeader ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 mt-4 space-y-4 transition-all`}>
-        {isMap ? (
+        {isQuest ? (
+          <QuestNavigator />
+        ) : isMap ? (
           <LondonMapView
             key={mapFocusSection || 'all'}
             data={data}
