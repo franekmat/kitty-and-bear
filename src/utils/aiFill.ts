@@ -404,9 +404,11 @@ export async function scoutNewRestaurants(
           ? 'Special date night / celebration (£80+ total for two)'
           : 'Any budget (mix of great value & date-night gems)';
 
-  const prompt = `You are a selective London food concierge curating NEW restaurant discoveries for Kitty & Bear (a couple living right by Stratford Station E20; Kitty is from Malaysia and loves authentic Asian flavours, dim sum, oysters/seafood, great pasta/bistros, and high-value hidden gems — NO bland tourist traps or generic chains).
+  const isExploreNew = criteria.cuisineVibe.toLowerCase().includes('new cuisines') || criteria.cuisineVibe.toLowerCase().includes('surprise us');
 
-Their existing favourite style samples: ${criteria.favouriteSamples.slice(0, 12).join(', ')}.
+  const prompt = `You are a selective London food concierge curating NEW restaurant discoveries for Kitty & Bear (a couple living right by Stratford Station E20; Kitty is from Malaysia and they love bold authentic flavours, memorable craftsmanship, cosy atmosphere, and high quality-to-price — NO bland tourist traps or generic chains).
+
+Their existing favourite style samples (for quality bar & vibe): ${criteria.favouriteSamples.slice(0, 12).join(', ')}.
 
 STRICT EXCLUSION LIST — DO NOT recommend ANY of these restaurants they already have (or close spelling variants):
 ${criteria.existingNames.join(', ')}
@@ -414,6 +416,11 @@ ${criteria.existingNames.join(', ')}
 Requested criteria:
 - Budget: ${budgetDesc}
 - Cuisine / vibe: ${criteria.cuisineVibe || 'Any great match for their taste'}
+${
+  isExploreNew
+    ? '- EXPLORATION RULE: Deliberately pick 4 DIFFERENT, exciting cuisines they do NOT already have many of (skip Malaysian, Cantonese dim sum, oysters & standard Italian). Think extraordinary London gems like Sri Lankan, Georgian, Taiwanese, Turkish wood-fired grill, Basque/Spanish tapas, Vietnamese, Regional South Indian, Peruvian, Persian, Ethiopian, or authentic Mexican taquerias!'
+    : ''
+}
 - Area / commute from Stratford: ${criteria.areaVibe || 'Easy direct link from Stratford (walk, Greater Anglia, Elizabeth Line, Central or Jubilee)'}
 ${criteria.extraNote.trim() ? `- Extra request: ${criteria.extraNote.trim()}` : ''}
 

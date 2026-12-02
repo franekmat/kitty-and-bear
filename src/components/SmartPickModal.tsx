@@ -125,7 +125,9 @@ export const SmartPickModal: React.FC<Props> = ({
   // AI Scout state
   const [scoutBudget, setScoutBudget] = useState<BudgetTier>('mid');
   const [scoutArea, setScoutArea] = useState('Easy direct link from Stratford (Elizabeth Line / Greater Anglia / Jubilee)');
-  const [scoutCuisine, setScoutCuisine] = useState('Match our favourite cuisines (Malaysian, Dim Sum, Oysters, Asian, Pasta)');
+  const [scoutCuisine, setScoutCuisine] = useState(
+    '🌍 Surprise us! Exceptionally good NEW cuisines & hidden gems (not our usuals)'
+  );
   const [scoutNote, setScoutNote] = useState('');
   const [scoutLoading, setScoutLoading] = useState(false);
   const [scoutError, setScoutError] = useState<string | null>(null);
@@ -626,11 +628,13 @@ export const SmartPickModal: React.FC<Props> = ({
                       onChange={(e) => setScoutCuisine(e.target.value)}
                       className="w-full rounded-xl bg-white border border-[#DFCCE8] px-2.5 py-1.5 text-xs font-semibold text-[#4D2F5E]"
                     >
+                      <option>🌍 Surprise us! Exceptionally good NEW cuisines &amp; hidden gems (not our usuals)</option>
                       <option>Match our favourite cuisines (Malaysian, Dim Sum, Oysters, Asian, Pasta)</option>
                       <option>Authentic Malaysian, Singaporean, Thai or Vietnamese</option>
                       <option>Cantonese Dim Sum, Roast Duck, Noodles or Sichuan Hotpot</option>
                       <option>Fresh Oysters, Seafood or Japanese / Korean</option>
                       <option>Fresh Handmade Pasta, French Bistro or Cozy Wine Bar</option>
+                      <option>Taiwanese, Sri Lankan, Georgian, Turkish Grill, Spanish Tapas or Mexican</option>
                     </select>
                   </div>
                 </div>

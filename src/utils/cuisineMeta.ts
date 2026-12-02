@@ -133,6 +133,12 @@ export function getCuisineMeta(cuisineRaw: string, itemName = ''): CuisineBadgeS
   if (c.includes('spanish') || c.includes('tapas')) {
     return make('🇪🇸🥘', 'bg-[#FEF1E6]', 'text-[#A8481B]', 'border-[#F7CFAF]', '🇪🇸');
   }
+  if (c.includes('georgian') || c.includes('khinkali')) {
+    return make('🇬🇪🥟', 'bg-[#FBECEE]', 'text-[#962B3E]', 'border-[#F2C4CB]', '🇬🇪');
+  }
+  if (c.includes('ethiopian') || c.includes('eritrean')) {
+    return make('🇪🇹', 'bg-[#ECF6EC]', 'text-[#286634]', 'border-[#C0E3C4]');
+  }
   if (c.includes('polish')) {
     return make('🇵🇱🥟', 'bg-[#FDECEF]', 'text-[#9E2942]', 'border-[#F4C2CC]', '🇵🇱');
   }
