@@ -99,7 +99,7 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'cambridge winter walk + fitzbillies buns': { lat: 52.2025, lng: 0.1180, isDayTrip: true },
 
   // Winter wardrobe & stores
-  'arket': { lat: 51.5436, lng: -0.0061 }, // Westfield Stratford (also Regent St)
+  'arket': { lat: 51.5137, lng: -0.1411 }, // 224 Regent St (also 27-29 Long Acre, Covent Garden)
   'cos': { lat: 51.5432, lng: -0.0056 }, // Westfield Stratford
   'uniqlo': { lat: 51.5439, lng: -0.0072 }, // Westfield Stratford
   'the north face': { lat: 51.5429, lng: -0.0066 }, // Westfield Stratford
