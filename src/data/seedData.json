@@ -641,6 +641,26 @@
       "linkUrl": "https://www.oystercatchergreenwich.co.uk/",
       "notes": "Airy modern Thames-side seafood & oyster spot with floor-to-ceiling river views on Greenwich Peninsula — lovely Sunday evening treat after O2 & home shopping!",
       "rating": 4.5
+    },
+    {
+      "id": "rest-38",
+      "row": 38,
+      "name": "Haidilao Hot Pot (The O2)",
+      "cuisine": "Chinese, Hotpot",
+      "area": "The O2, Greenwich Peninsula",
+      "travel": "● ~16 min · 10m Jubilee Line (North Greenwich) + 4m walk",
+      "travelMins": 16,
+      "travelTier": "tier3",
+      "romance": 4,
+      "budget": 85,
+      "occasion": "Sunday treat / Hotpot",
+      "booking": "Reserve",
+      "mustTry": "Tomato & mala split broth, hand-pulled noodles, shrimp paste, beef slices",
+      "status": "Shortlist",
+      "linkLabel": "Book Haidilao O2",
+      "linkUrl": "https://www.haidilaoattheo2.com/",
+      "notes": "Right inside Icon Outlet at The O2 (open 11:30–22:00 Sun) — literally 5 min walk from O2 Driving Range & right next to Søstrene Grene! Book online for Sunday lunch.",
+      "rating": 4.7
     }
   ],
   "dates": [
@@ -1477,6 +1497,54 @@
       "linkLabel": "MW Merino Socks",
       "linkUrl": "https://www.mountainwarehouse.com/p/059352/mw/ems-explorer-womens-merino-thermal-mid-calf-socks/black/",
       "notes": "£9.99 -> £8.99 with BFEXTRA10 (stacks with MW thermal base layers for FREE delivery!). Also check UNIQLO HEATTECH socks (2 for £12.90 at Westfield)."
+    },
+    {
+      "id": "winter-33",
+      "row": 33,
+      "item": "Winter shoes",
+      "entryType": "Physical store",
+      "forWho": "Kitty",
+      "storeOrPiece": "Russell & Bromley (Regent St & Covent Garden)",
+      "requirements": "Sleek, luxury everyday leather ankle, Chelsea & knee-high boots (Shoe 6 — check UK 6 vs US 6! Try with warm merino socks & rubber/lug soles)",
+      "price": 240,
+      "area": "126 Regent St & 107 Long Acre (Covent Garden)",
+      "priority": "Must-have",
+      "status": "To try on",
+      "linkLabel": "Russell & Bromley Boots",
+      "linkUrl": "https://www.russellandbromley.co.uk/womens/boots",
+      "notes": "Iconic British chic leather boots — both 126 Regent St & 107 Long Acre (opposite Covent Garden Tube) sit right on your Saturday route!"
+    },
+    {
+      "id": "winter-34",
+      "row": 34,
+      "item": "Winter shoes",
+      "entryType": "Physical store",
+      "forWho": "Kitty",
+      "storeOrPiece": "Kurt Geiger Flagship (Regent St)",
+      "requirements": "Stylish dressy leather & suede ankle/knee-high boots (pair with £6 waterproof protector spray & rubber soles for London rain)",
+      "price": 180,
+      "area": "198 Regent St",
+      "priority": "Nice to have",
+      "status": "To browse",
+      "linkLabel": "Kurt Geiger Boots",
+      "linkUrl": "https://www.kurtgeiger.com/women/shoes/boots",
+      "notes": "Right on your Saturday Regent St walk between COS (222) and Lululemon (179–191) — also check & Other Stories (256), Massimo Dutti (156) & Selfridges 2F Shoe Galleries!"
+    },
+    {
+      "id": "winter-35",
+      "row": 35,
+      "item": "Winter shoes",
+      "entryType": "Physical store",
+      "forWho": "Kitty",
+      "storeOrPiece": "Bobbies Paris (Marylebone)",
+      "requirements": "Parisian chic handmade leather ankle & low-heel knee-high boots (super flattering with long cream coats!)",
+      "price": 220,
+      "area": "102 Marylebone High St (6m north of Selfridges)",
+      "priority": "Nice to have",
+      "status": "To browse",
+      "linkLabel": "Bobbies Boots",
+      "linkUrl": "https://www.bobbies.com/en/107-women-boots",
+      "notes": "Optional 6-min side quest north of Selfridges — gorgeous French-girl handmade leather boots! Also check Vagabond Shoemakers at John Lewis & Selfridges 2F."
     }
   ],
   "home": [

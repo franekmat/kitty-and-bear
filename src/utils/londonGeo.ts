@@ -82,6 +82,7 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'canteen food hall (design district)': { lat: 51.5002, lng: 0.0068 }, // Soames Walk, Design District, North Greenwich
   'sichuan restaurant greenwich': { lat: 51.4914, lng: 0.0148 }, // Millennium Leisure Park, Bugsby's Way
   'the oystercatcher': { lat: 51.4945, lng: 0.0018 }, // Greenwich Peninsula Riverside
+  'haidilao hot pot (the o2)': { lat: 51.5031, lng: 0.0033 }, // Icon Outlet at The O2, Peninsula Square
 
   // Date ideas
   'winter wonderland': { lat: 51.5076, lng: -0.1636 }, // Hyde Park
@@ -126,6 +127,9 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'uniqlo 100% merino crew neck cardigan': { lat: 51.5439, lng: -0.0072 }, // UNIQLO Westfield Stratford
   'uniqlo heattech cashmere blend top + leggings': { lat: 51.5440, lng: -0.0071 }, // UNIQLO Westfield Stratford
   'uniqlo 100% cashmere beanie (off white / beige)': { lat: 51.5438, lng: -0.0073 }, // UNIQLO Westfield Stratford
+  'russell & bromley (regent st & covent garden)': { lat: 51.5130, lng: -0.1243 }, // 107 Long Acre, Covent Garden (also 126 Regent St)
+  'kurt geiger flagship (regent st)': { lat: 51.5125, lng: -0.1401 }, // 198 Regent St
+  'bobbies paris (marylebone)': { lat: 51.5204, lng: -0.1520 }, // 102 Marylebone High St
 
   // Common London home stores (for any home items referencing them)
   'ikea': { lat: 51.4917, lng: 0.0135 }, // IKEA Greenwich (closest to Stratford!)
