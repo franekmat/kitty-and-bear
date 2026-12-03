@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updatedAt": "2026-12-03T00:28:01.197Z",
+  "updatedAt": "2026-12-03T00:36:59.884Z",
   "restaurants": [
     {
       "id": "rest-6",
@@ -759,13 +759,13 @@
       "status": "Idea",
       "linkLabel": "Ognisko Restaurant",
       "linkUrl": "https://www.ogniskorestaurant.co.uk/",
-      "notes": "4.7★ Google (2,900+ reviews), Michelin-listed grand Victorian townhouse by South Ken museums. Best Kitty-friendly bridge into Polish food — start with duck pierogi, pelmeni & blinis, skip heavy schabowy/bigos on visit 1!",
-      "rating": 4.7
+      "notes": "4.6★ Google · 5/5 FSA Hygiene (May 2026) · Michelin-listed grand Victorian townhouse by South Ken museums. Best Kitty-friendly bridge into Polish food — start with duck pierogi, pelmeni & blinis, skip heavy schabowy/bigos on visit 1!",
+      "rating": 4.6
     },
     {
       "id": "rest-44",
       "row": 44,
-      "name": "Dim Sum Duck",
+      "name": "Dim Sum & Duck (Pentonville Rd)",
       "cuisine": "Chinese, Dim Sum",
       "area": "King's Cross",
       "travel": "★ ~20 min · 6m walk + 7m Southeastern Highspeed (St Pancras) + 7m walk",
@@ -773,14 +773,14 @@
       "travelTier": "tier1",
       "romance": 2,
       "budget": 50,
-      "occasion": "Casual / Cult HK Dim Sum",
+      "occasion": "Casual / HK Dim Sum & Roast Duck",
       "booking": "Walk-in",
       "mustTry": "Thin-skin har gau, roast duck, xiao long bao, lava custard buns, crispy prawn cheung fun",
-      "status": "Shortlist",
-      "linkLabel": "Dim Sum Duck",
-      "linkUrl": "https://www.instagram.com/dimsumduck/",
-      "notes": "4.7★ Google & Michelin Bib Gourmand — London's closest match to a no-frills HK/KL dim sum legend for the price. Walk-in only (arrive just before 12pm or ~2:30pm to dodge the queue).",
-      "rating": 4.7
+      "status": "Idea",
+      "linkLabel": "Dim Sum & Duck",
+      "linkUrl": "https://www.dimsumduck.com/",
+      "notes": "4.1★ Google · Michelin Guide. ⚠️ SKIP original 124 King's Cross Rd branch (2/5 FSA hygiene Mar 2025) — go ONLY to the newer larger 180–186 Pentonville Rd branch (4/5 FSA Good May 2026). Walk-in only, expect queues & brisk service.",
+      "rating": 4.1
     },
     {
       "id": "rest-45",
@@ -798,9 +798,9 @@
       "mustTry": "Siu mai, char siu bao, turnip cake, crispy prawn cheung fun, salt & pepper squid",
       "status": "Idea",
       "linkLabel": "Yi-Ban London",
-      "linkUrl": "https://www.yi-ban.co.uk/",
-      "notes": "4.4★ Google — authentic bustling HK-family banquet-hall dim sum right out East near Stratford (22m DLR!), overlooking London City Airport runway & docks. Proper weekend yum cha atmosphere!",
-      "rating": 4.4
+      "linkUrl": "https://yi-ban.co.uk/",
+      "notes": "4.1★ Google · FSA Hygiene Good/Very Good (Dec 2025). Authentic bustling HK-family banquet-hall dim sum near Stratford (22m DLR!), overlooking London City Airport runway & docks. Service can be brisk at peak weekend yum cha.",
+      "rating": 4.1
     },
     {
       "id": "rest-46",
@@ -818,8 +818,8 @@
       "mustTry": "Thin-skin har gau, stuffed cheung fun, venison puffs, steamed scallop & prawn dumplings",
       "status": "Idea",
       "linkLabel": "Pearl Liang",
-      "linkUrl": "https://www.pearlliang.co.uk/",
-      "notes": "4.4★ Google — super easy direct Elizabeth Line from Stratford! Sleek, comfortable dining room with consistently delicate HK-style dumpling skins & reliable seafood dim sum.",
+      "linkUrl": "https://pearlliang.co.uk/",
+      "notes": "4.4★ Google · 5/5 FSA Hygiene (Feb 2025) · ~9/10 TheFork. Direct Elizabeth Line from Stratford! Clean, sleek dining room with consistently delicate HK-style dumpling skins & reliable seafood dim sum.",
       "rating": 4.4
     },
     {
@@ -838,9 +838,9 @@
       "mustTry": "Baked venison puffs, Iberico pork xiao long bao, crystal har gau, signature Peking duck",
       "status": "Idea",
       "linkLabel": "Imperial Treasure",
-      "linkUrl": "https://www.imperialtreasure.com/uk/london",
-      "notes": "4.5★ Google — Singapore/HK Michelin-lineage luxury Cantonese inside a grand Grade II bank. Widely considered #1 uncompromised HK-standard dim sum in London (order at lunch!).",
-      "rating": 4.5
+      "linkUrl": "https://www.imperialtreasure.com/uk/",
+      "notes": "4.4★ Google · 5/5 FSA Hygiene · Michelin Guide. Singapore/HK fine-dining Cantonese inside a grand Grade II bank — ultra-clean, meticulous service, top-tier HK-standard dim sum (lunch) & Peking duck.",
+      "rating": 4.4
     },
     {
       "id": "rest-48",
@@ -859,8 +859,8 @@
       "status": "Idea",
       "linkLabel": "A. Wong London",
       "linkUrl": "https://www.awong.co.uk/",
-      "notes": "4.6★ Google & 2 Michelin Stars! Chef Andrew Wong's lunchtime dim sum is a world-class bucket-list experience. Book well ahead for lunch (dinner is tasting menu only).",
-      "rating": 4.6
+      "notes": "4.3★ Google · FSA Hygiene Good (Oct 2026) · 2 Michelin Stars! Chef Andrew Wong's lunchtime dim sum is a world-class bucket-list experience. Book well ahead for lunch (dinner is tasting menu only).",
+      "rating": 4.3
     }
   ],
   "dates": [

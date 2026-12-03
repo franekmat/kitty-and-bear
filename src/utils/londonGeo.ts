@@ -88,7 +88,8 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'mangal 2': { lat: 51.5476, lng: -0.0756 }, // 4 Stoke Newington Rd, Dalston
   'barrafina (borough yards / soho)': { lat: 51.5056, lng: -0.0913 }, // 2 Dirty Lane, Borough Yards (also Dean St Soho)
   'ognisko': { lat: 51.4981, lng: -0.1740 }, // 55 Exhibition Rd, South Kensington
-  'dim sum duck': { lat: 51.5290, lng: -0.1173 }, // 124 King's Cross Rd, WC1X 9DS
+  'dim sum duck': { lat: 51.5313, lng: -0.1157 }, // 180-186 Pentonville Rd, King's Cross
+  'dim sum & duck (pentonville rd)': { lat: 51.5313, lng: -0.1157 }, // 180-186 Pentonville Rd, King's Cross
   'yi-ban': { lat: 51.5082, lng: 0.0569 }, // London Regatta Centre, 1012 Dockside Rd, Royal Albert Dock
   'pearl liang': { lat: 51.5186, lng: -0.1806 }, // 8 Sheldon Sq, Paddington
   'imperial treasure': { lat: 51.5076, lng: -0.1328 }, // 9 Waterloo Place, St James's
