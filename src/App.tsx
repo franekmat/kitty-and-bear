@@ -23,6 +23,7 @@ import {
   Pencil,
   BookOpen,
   Compass,
+  Trash2,
 } from 'lucide-react';
 import type {
   AppData,
@@ -233,6 +234,7 @@ export default function App() {
   const [editingSection, setEditingSection] = useState<SectionKey | null>(null);
   const [showSync, setShowSync] = useState(false);
   const [showSmartPick, setShowSmartPick] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [surpriseItem, setSurpriseItem] = useState<RestaurantItem | DateIdeaItem | null>(null);
 
   const notify = (text: string) => {
@@ -832,6 +834,41 @@ export default function App() {
   const setListSubView = (mode: 'cards' | 'table') => {
     setLastListView(mode);
     setViewMode(mode);
+  };
+
+  const renderQuickDelete = (sec: SectionKey, item: EditableItem, label: string) => {
+    if (confirmDeleteId === item.id) {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#FDECEF] border border-[#F2BCC9] px-2 py-0.5 text-[10px] font-extrabold">
+          <button
+            onClick={async () => {
+              setConfirmDeleteId(null);
+              await handleDeleteItem(sec, item);
+            }}
+            className="text-[#B82546] hover:underline cursor-pointer"
+          >
+            Delete
+          </button>
+          <span className="opacity-35">/</span>
+          <button
+            onClick={() => setConfirmDeleteId(null)}
+            className="text-[#7D5564] hover:underline cursor-pointer"
+          >
+            No
+          </button>
+        </span>
+      );
+    }
+    return (
+      <button
+        onClick={() => setConfirmDeleteId(item.id)}
+        title={`Delete ${label}`}
+        aria-label={`Delete ${label}`}
+        className="rounded-full p-1.5 text-[#B58994] hover:text-[#B82546] hover:bg-[#FDECEF] transition cursor-pointer"
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    );
   };
 
   const romanceCellBg = (n: number) => {
@@ -1481,7 +1518,7 @@ export default function App() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => setEditingItem(r)}
                           title="Edit restaurant"
@@ -1490,6 +1527,7 @@ export default function App() {
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {renderQuickDelete('restaurants', r, r.name)}
                         <button
                           onClick={() => handleCycleStatus('restaurants', r.id, r.status, r.row)}
                           title="Click to cycle status"
@@ -1621,7 +1659,7 @@ export default function App() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => setEditingItem(d)}
                           title="Edit date idea"
@@ -1630,6 +1668,7 @@ export default function App() {
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {renderQuickDelete('dates', d, d.name)}
                         <button
                           onClick={() => handleCycleStatus('dates', d.id, d.status, d.row)}
                           title="Click to cycle status"
@@ -1741,7 +1780,7 @@ export default function App() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => setEditingItem(w)}
                         title="Edit item"
@@ -1750,6 +1789,7 @@ export default function App() {
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
+                      {renderQuickDelete('winter', w, w.storeOrPiece)}
                       <button
                         onClick={() => handleCycleStatus('winter', w.id, w.status, w.row)}
                         className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition hover:scale-105 cursor-pointer ${statusBadgeStyle(
@@ -1839,7 +1879,7 @@ export default function App() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => setEditingItem(h)}
                         title="Edit item"
@@ -1848,6 +1888,7 @@ export default function App() {
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
+                      {renderQuickDelete('home', h, h.item)}
                       <button
                         onClick={() => handleCycleStatus('home', h.id, h.status, h.row)}
                         className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition hover:scale-105 cursor-pointer ${statusBadgeStyle(

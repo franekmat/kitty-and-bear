@@ -83,6 +83,10 @@ const EXACT_VENUES: Record<string, LatLng & { isDayTrip?: boolean }> = {
   'sichuan restaurant greenwich': { lat: 51.4914, lng: 0.0148 }, // Millennium Leisure Park, Bugsby's Way
   'the oystercatcher': { lat: 51.4945, lng: 0.0018 }, // Greenwich Peninsula Riverside
   'haidilao hot pot (the o2)': { lat: 51.5031, lng: 0.0033 }, // Icon Outlet at The O2, Peninsula Square
+  'kolamba east': { lat: 51.5223, lng: -0.0777 }, // 12 Blossom St, Spitalfields / Shoreditch
+  'kinkally': { lat: 51.5186, lng: -0.1354 }, // 43 Charlotte St, Fitzrovia
+  'mangal 2': { lat: 51.5476, lng: -0.0756 }, // 4 Stoke Newington Rd, Dalston
+  'barrafina (borough yards / soho)': { lat: 51.5056, lng: -0.0913 }, // 2 Dirty Lane, Borough Yards (also Dean St Soho)
 
   // Date ideas
   'winter wonderland': { lat: 51.5076, lng: -0.1636 }, // Hyde Park
